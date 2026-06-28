@@ -461,7 +461,7 @@ input{font-family:inherit}
     </a>
     <nav id="nav-links" style="display:none;align-items:center;gap:4px;margin-right:auto;margin-left:12px">
       <a href="#preds-section" onclick="scrollToSection(event,'preds-section')" style="font-size:.78rem;font-weight:800;color:rgba(255,255,255,.75);padding:4px 8px;border-radius:6px;transition:color .15s,background .15s" onmouseover="this.style.color='#fff';this.style.background='rgba(255,255,255,.1)'" onmouseout="this.style.color='rgba(255,255,255,.75)';this.style.background='transparent'">Predictions</a>
-      <a href="#redeem-section" onclick="scrollToSection(event,'redeem-section')" style="font-size:.78rem;font-weight:900;color:var(--gold);padding:4px 8px;border-radius:6px;transition:color .15s,background .15s" onmouseover="this.style.background='rgba(255,255,255,.1)'" onmouseout="this.style.background='transparent'">Redeem</a>
+      <a href="/redeem" style="font-size:.78rem;font-weight:800;color:rgba(255,255,255,.75);padding:4px 8px;border-radius:6px;transition:color .15s,background .15s" onmouseover="this.style.color='#fff';this.style.background='rgba(255,255,255,.1)'" onmouseout="this.style.color='rgba(255,255,255,.75)';this.style.background='transparent'">Redeem Items</a>
     </nav>
     <div class="topbar__actions">
       <!-- Seeds always visible left of signin -->
@@ -675,10 +675,6 @@ input{font-family:inherit}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" width="14" height="14" aria-hidden="true"><path d="M12 21c0-5 0-8 0-8M12 13c-1.4-2.8-4.2-3.8-6.5-3.8C5.5 12.5 7.8 15 12 15zM12 11c1.1-2.8 3.7-4.2 6.5-4.2C18.5 10.3 16 13.2 12 13z"/></svg>
         Earn Seeds
       </button>
-      <a class="brick-btn brick-btn--gold" href="#redeem-section" onclick="scrollToSection(event,'redeem-section')">
-        <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14" aria-hidden="true"><path d="M20 12V22H4V12M22 7H2v5h20V7zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
-        Redeem Seeds
-      </a>
     </div>
   </div>
 
@@ -704,7 +700,7 @@ input{font-family:inherit}
       </div>
       <div style="display:flex;gap:8px;align-items:center">
         <button class="balance-bar__earn" onclick="openModal('missions-modal');loadOffers()">Earn more</button>
-        <a class="balance-bar__redeem" href="#redeem-section" onclick="scrollToSection(event,'redeem-section')">
+        <a class="balance-bar__redeem" href="/redeem">
           <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M20 12V22H4V12M22 7H2v5h20V7zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
           Redeem items →
         </a>
@@ -895,13 +891,6 @@ input{font-family:inherit}
     </div>
   </div>
 
-  <!-- REDEEM SHOP -->
-  <div class="card" id="redeem-section" hidden>
-    <div class="section-label"><span class="section-label__dot" style="background:var(--gold)" aria-hidden="true"></span>Redeem Seeds</div>
-    <p style="font-size:.84rem;font-weight:700;color:var(--text-1);margin-bottom:12px;line-height:1.55">Spend your Seeds on real GAG2 items — delivered to your in-game mailbox within 24 hours.</p>
-    <div class="redeem-grid" id="redeem-grid"></div>
-  </div>
-
   <!-- LEADERBOARD -->
   <div class="card">
     <div class="section-label"><span class="section-label__dot" aria-hidden="true"></span>Top predictors</div>
@@ -921,7 +910,7 @@ input{font-family:inherit}
       <a class="explore-link" href="#preds-section" onclick="scrollToSection(event,'preds-section')"><svg viewBox="0 0 24 24" fill="var(--green)" aria-hidden="true"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg><span>Predictions</span></a>
       <a class="explore-link" href="#" onclick="event.preventDefault();showToast('Pets page coming soon!')"><svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span>Rarest Pets</span></a>
       <a class="explore-link" href="#tracker-dropdown" onclick="scrollToSection(event,'tracker-dropdown');if(!document.getElementById('tracker-dropdown').classList.contains('is-open'))toggleTracker()"><svg viewBox="0 0 24 24" fill="var(--green)" aria-hidden="true"><path d="M12 21c0-5 0-8 0-8M12 13c-1.4-2.8-4.2-3.8-6.5-3.8C5.5 12.5 7.8 15 12 15zM12 11c1.1-2.8 3.7-4.2 6.5-4.2C18.5 10.3 16 13.2 12 13z"/></svg><span>Seed Timer</span></a>
-      <a class="explore-link" href="#redeem-section" onclick="scrollToSection(event,'redeem-section')"><svg viewBox="0 0 24 24" fill="var(--green)" aria-hidden="true"><path d="M20 12V22H4V12M22 7H2v5h20V7zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg><span>Redeem</span></a>
+      <a class="explore-link" href="/redeem"><svg viewBox="0 0 24 24" fill="var(--green)" aria-hidden="true"><path d="M20 12V22H4V12M22 7H2v5h20V7zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg><span>Redeem Items</span></a>
       <a class="explore-link" href="#" onclick="event.preventDefault();showToast('Leaderboard page coming soon!')"><svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Leaderboard</span></a>
       <a class="explore-link" href="#" onclick="event.preventDefault();showToast('Wiki page coming soon!')"><svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>Wiki</span></a>
     </nav>
@@ -931,7 +920,7 @@ input{font-family:inherit}
 
 <footer class="site-footer">
   <nav class="site-footer__nav">
-    <a href="#preds-section" onclick="scrollToSection(event,'preds-section')">Predictions</a><a href="#" onclick="event.preventDefault();showToast('Coming soon!')">Pets</a><a href="#tracker-dropdown" onclick="scrollToSection(event,'tracker-dropdown')">Seeds</a><a href="#" onclick="event.preventDefault();showToast('Coming soon!')">Codes</a><a href="#" onclick="event.preventDefault();showToast('Coming soon!')">Leaderboard</a><a href="#redeem-section" onclick="scrollToSection(event,'redeem-section')">Redeem</a><a href="#" onclick="event.preventDefault();showToast('Coming soon!')">Wiki</a><a href="#" onclick="event.preventDefault();showToast('Coming soon!')">About</a><a href="#" onclick="event.preventDefault();showToast('Coming soon!')">Privacy</a><a href="#" onclick="event.preventDefault();showToast('Coming soon!')">Terms</a>
+    <a href="#preds-section" onclick="scrollToSection(event,'preds-section')">Predictions</a><a href="#" onclick="event.preventDefault();showToast('Coming soon!')">Pets</a><a href="#tracker-dropdown" onclick="scrollToSection(event,'tracker-dropdown')">Seeds</a><a href="#" onclick="event.preventDefault();showToast('Coming soon!')">Codes</a><a href="#" onclick="event.preventDefault();showToast('Coming soon!')">Leaderboard</a><a href="/redeem">Redeem Items</a><a href="#" onclick="event.preventDefault();showToast('Coming soon!')">Wiki</a><a href="#" onclick="event.preventDefault();showToast('Coming soon!')">About</a><a href="#" onclick="event.preventDefault();showToast('Coming soon!')">Privacy</a><a href="#" onclick="event.preventDefault();showToast('Coming soon!')">Terms</a>
   </nav>
   <p class="site-footer__fine">growify.gg — fan-made GAG2 prediction market. Not affiliated with Roblox Corporation.</p>
 </footer>
@@ -1151,10 +1140,53 @@ function placeBet(confirmBtn){
   var payout=calcPayout(val,prob);
   var optName=sel.querySelector('span').textContent;
   S.seeds-=val;save();updateSeeds();
-  showToast('Bet placed! '+val+' Seeds on "'+optName+'" · potential win: '+payout);
+  showToast('Bet placed! '+val+' Seeds on "'+optName+'" — payout: '+payout);
   inp.value='';card.querySelector('.win-display').textContent='Pick an option';
   confirmBtn.setAttribute('hidden','');sel.classList.remove('is-sel');
+  // Store the bet and schedule resolution
+  var betId='bet-'+Date.now();
+  var bet={id:betId,wager:val,option:optName,prob:prob,payout:payout,placed:Date.now()};
+  var bets=[];try{bets=JSON.parse(localStorage.getItem('growify_bets')||'[]');}catch(e){}
+  bets.push(bet);
+  try{localStorage.setItem('growify_bets',JSON.stringify(bets));}catch(e){}
+  // Auto-resolve after 2-8 minutes (simulates prediction outcome)
+  var resolveDelay=Math.floor(Math.random()*360000)+120000;
+  setTimeout(function(){resolveBet(betId);},resolveDelay);
 }
+function resolveBet(betId){
+  var bets=[];try{bets=JSON.parse(localStorage.getItem('growify_bets')||'[]');}catch(e){}
+  var bet=bets.find(function(b){return b.id===betId;});
+  if(!bet||bet.resolved)return;
+  // Win chance based on probability (the odds reflect real chance)
+  var roll=Math.random();
+  var won=roll<bet.prob;
+  bet.resolved=true;bet.won=won;
+  try{localStorage.setItem('growify_bets',JSON.stringify(bets));}catch(e){}
+  if(won){
+    S.seeds+=bet.payout;save();updateSeeds();
+    showToast('You won! "'+bet.option+'" was correct — +'+bet.payout+' Seeds!');
+  }else{
+    showToast('Prediction resolved — "'+bet.option+'" did not happen. Better luck next time!');
+  }
+}
+// Re-schedule pending bets on page load
+(function restorePendingBets(){
+  var bets=[];try{bets=JSON.parse(localStorage.getItem('growify_bets')||'[]');}catch(e){}
+  bets.forEach(function(b){
+    if(!b.resolved){
+      var elapsed=Date.now()-b.placed;
+      var resolveAt=Math.floor(Math.random()*360000)+120000;
+      var remaining=Math.max(5000,resolveAt-elapsed);
+      setTimeout(function(){resolveBet(b.id);},remaining);
+    }
+  });
+  // Clean up old resolved bets (keep last 20)
+  var resolved=bets.filter(function(b){return b.resolved;});
+  if(resolved.length>20){
+    bets=bets.filter(function(b){return !b.resolved;}).concat(resolved.slice(-20));
+    try{localStorage.setItem('growify_bets',JSON.stringify(bets));}catch(e){}
+  }
+})();
 
 /* ── ROBLOX LOOKUP (via server proxy) ── */
 var _lt,_lastLookup='';
@@ -1268,7 +1300,6 @@ function applyLoggedIn(){
   document.getElementById('topbar-signin').setAttribute('hidden','');
   document.getElementById('user-pill').removeAttribute('hidden');
   document.getElementById('balance-section').removeAttribute('hidden');
-  document.getElementById('redeem-section').removeAttribute('hidden');
   document.getElementById('nav-links').style.display='flex';
   if(S.avatarUrl){document.getElementById('pill-avatar').src=S.avatarUrl;}
   else{document.getElementById('pill-avatar').style.display='none';}
@@ -1305,7 +1336,7 @@ var SEARCH_ITEMS=[
   {label:'Seed Shop stock',section:'tracker-dropdown',keywords:'seed shop stock items restock'},
   {label:'Gear Shop stock',section:'tracker-dropdown',keywords:'gear shop stock items'},
   {label:'Day & Night cycle',section:'tracker-dropdown',keywords:'day night cycle dusk moon'},
-  {label:'Redeem Shop',section:'redeem-section',keywords:'redeem shop seeds items buy spend'},
+  {label:'Redeem Items',section:'redeem-page',keywords:'redeem shop seeds items buy spend'},
   {label:'Leaderboard',section:'preds-section',keywords:'leaderboard top predictors rank'},
   {label:'Missions / Earn Seeds',section:'missions-modal',keywords:'missions earn seeds offers offerwall'},
 ];
@@ -1335,6 +1366,7 @@ function clickSearchResult(section){
   var dropdown=document.getElementById('search-dropdown');if(dropdown)dropdown.style.display='none';
   document.getElementById('search-input').value='';
   if(section==='missions-modal'){openModal('missions-modal');loadOffers();return;}
+  if(section==='redeem-page'){window.location.href='/redeem';return;}
   var el=document.getElementById(section);if(!el)return;
   // If it's the tracker, open it
   if(section==='tracker-dropdown'&&!el.classList.contains('is-open'))toggleTracker();
@@ -1476,16 +1508,16 @@ function checkUnlockedPredictions(){if(S.unlockedPreds)unlockPredictions();}
 
 /* ── REDEEM SHOP ── */
 var SHOP=[
-  {id:'carrot',name:'Carrot Seed',rarity:'common',cost:50,dot:'rarity-common',badge:'badge-common'},
-  {id:'bamboo',name:'Bamboo Seed',rarity:'rare',cost:300,dot:'rarity-rare',badge:'badge-rare'},
-  {id:'green_bean',name:'Green Bean Seed',rarity:'epic',cost:600,dot:'rarity-epic',badge:'badge-epic'},
-  {id:'dragon_fruit',name:'Dragon Fruit Seed',rarity:'legendary',cost:1200,dot:'rarity-legendary',badge:'badge-legendary'},
-  {id:'recall_wrench',name:'Recall Wrench',rarity:'legendary',cost:1500,dot:'rarity-legendary',badge:'badge-legendary'},
-  {id:'master_sprinkler',name:'Master Sprinkler',rarity:'epic',cost:900,dot:'rarity-epic',badge:'badge-epic'},
-  {id:'venus',name:'Venus Flytrap Seed',rarity:'mythic',cost:3500,dot:'rarity-mythic',badge:'badge-mythic'},
-  {id:'moon_bloom',name:'Moon Bloom Seed',rarity:'super',cost:8000,dot:'rarity-super',badge:'badge-super'},
-  {id:'dragons_breath',name:"Dragon's Breath Seed",rarity:'super',cost:14000,dot:'rarity-super',badge:'badge-super'},
-  {id:'poison_apple',name:'Poison Apple Seed',rarity:'mythic',cost:4500,dot:'rarity-mythic',badge:'badge-mythic'},
+  {id:'strawberry',name:'Strawberry Seed',rarity:'common',cost:150,dot:'rarity-common',badge:'badge-common'},
+  {id:'bamboo',name:'Bamboo Seed',rarity:'rare',cost:900,dot:'rarity-rare',badge:'badge-rare'},
+  {id:'green_bean',name:'Green Bean Seed',rarity:'epic',cost:1800,dot:'rarity-epic',badge:'badge-epic'},
+  {id:'mango',name:'Mango Seed',rarity:'legendary',cost:3600,dot:'rarity-legendary',badge:'badge-legendary'},
+  {id:'recall_wrench',name:'Recall Wrench',rarity:'legendary',cost:4500,dot:'rarity-legendary',badge:'badge-legendary'},
+  {id:'master_sprinkler',name:'Master Sprinkler',rarity:'epic',cost:2700,dot:'rarity-epic',badge:'badge-epic'},
+  {id:'venus',name:'Venus Flytrap Seed',rarity:'mythic',cost:10500,dot:'rarity-mythic',badge:'badge-mythic'},
+  {id:'moon_bloom',name:'Moon Bloom Seed',rarity:'super',cost:24000,dot:'rarity-super',badge:'badge-super'},
+  {id:'dragons_breath',name:"Dragon's Breath Seed",rarity:'super',cost:42000,dot:'rarity-super',badge:'badge-super'},
+  {id:'poison_apple',name:'Poison Apple Seed',rarity:'mythic',cost:13500,dot:'rarity-mythic',badge:'badge-mythic'},
 ];
 var _pendingBuy=null;
 function buildRedeemGrid(){
