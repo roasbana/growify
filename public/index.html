@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#8fd6ef">
+<title>Growify — GAG2 Prediction Market</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{font-family:'Nunito',system-ui,sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+body{min-height:100dvh;overflow-x:hidden;background:var(--sky-top)}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+img{display:block;max-width:100%}
+input{font-family:inherit}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+:root{
+  --sky-top:#8fd6ef;--sky-bottom:#cdeedd;
+  --green:#67c23f;--green-deep:#3c8a26;--leaf:#8ed96a;
+  --gold:#f6c518;--gold-deep:#c8930a;
+  --brown:#c49a68;--brown-deep:#7c5230;
+  --red:#e05252;--red-deep:#b83c3c;
+  --ink:#243018;
+  --surface:#fff;--surface-2:#f3f8ee;--surface-line:#e2ebd8;
+  --text-0:#25331b;--text-1:#4f5f40;--text-2:#88937c;
+  --shadow-card:0 6px 16px rgba(36,60,24,.12);
+  --radius-s:10px;--radius-m:16px;--radius-l:22px;
+  --topbar-h:56px;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --maxw:700px;
+}
+
+/* SKY */
+.sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.sky__grad{position:absolute;inset:0;background:linear-gradient(180deg,var(--sky-top),var(--sky-bottom))}
+.sky__clouds{position:absolute;inset:0;clip-path:inset(calc(var(--topbar-h) + var(--safe-top)) 0 0 0)}
+.cloud{position:absolute;width:70px;height:26px;background:#fff;border-radius:50px;opacity:.9;box-shadow:28px 6px 0 -4px #fff,-26px 8px 0 -6px #fff,12px -12px 0 -4px #fff}
+.cloud::after{content:'';position:absolute;inset:0;border-radius:50px;background:linear-gradient(180deg,#fff,#e7f3fb)}
+.cloud--a{top:14%;left:-10%;--s:1.1;animation:drift 80s linear infinite}
+.cloud--b{top:26%;left:-10%;--s:.8;animation:drift 120s linear infinite;animation-delay:-40s}
+.cloud--c{top:9%;left:-10%;--s:.65;animation:drift 100s linear infinite;animation-delay:-70s}
+@keyframes drift{to{transform:translate(130vw) scale(var(--s,1))}}
+.sky__sun{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:radial-gradient(circle at 42% 38%,#fff4b0,#ffd23a 58%,#ffae00);box-shadow:0 0 0 8px #ffdc5a44,0 0 36px 8px #ffc80044;top:28%;left:72%}
+
+/* TOPBAR */
+.topbar{position:fixed;inset:0 0 auto;z-index:30;height:calc(var(--topbar-h) + var(--safe-top));padding-top:var(--safe-top);background:#0e142421;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.1)}
+.topbar__inner{height:var(--topbar-h);max-width:var(--maxw);margin:0 auto;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.topbar__home{display:flex;align-items:center;gap:9px;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.topbar__home:hover .avatar{transform:translateY(-1px) rotate(-4deg) scale(1.06)}
+.avatar{position:relative;width:36px;height:36px;border-radius:10px;background:linear-gradient(180deg,var(--leaf),var(--green));border:2.5px solid var(--ink);display:grid;place-items:center;box-shadow:0 3px 0 var(--green-deep);transition:transform .12s ease;flex-shrink:0}
+.avatar__face{font-size:11px;font-weight:900;color:var(--ink);transform:translateY(-1px);letter-spacing:-1px}
+.topbar__logo{font-size:1.05rem;font-weight:900;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.topbar__logo span{color:var(--leaf)}
+.topbar__actions{display:flex;align-items:center;gap:8px}
+.topbar__seeds{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 12px;border-radius:10px;color:#fff;font-family:inherit;font-weight:900;font-size:.9rem;cursor:pointer;background:linear-gradient(180deg,rgba(246,197,24,.35),rgba(200,147,10,.35));border:1px solid rgba(255,224,140,.6);box-shadow:inset 0 1px rgba(255,255,255,.3),0 2px rgba(0,0,0,.18);-webkit-tap-highlight-color:transparent;transition:filter .12s}
+.topbar__seeds:hover{filter:brightness(1.1)}
+.topbar__seeds svg{width:16px;height:16px;fill:var(--gold);filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+.topbar__seeds-count{font-variant-numeric:tabular-nums;min-width:2ch;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.topbar__signin{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 14px;border-radius:10px;font:inherit;font-weight:800;font-size:.9rem;color:#fff;background:linear-gradient(180deg,#5571ff,#3e5ef6);box-shadow:inset 0 1px rgba(255,255,255,.35),0 2px #2b43c2,0 4px 10px rgba(40,60,200,.45);-webkit-tap-highlight-color:transparent;transition:filter .12s,transform .08s,box-shadow .08s;cursor:pointer;border:none;white-space:nowrap}
+.topbar__signin:hover{filter:brightness(1.08)}
+.topbar__signin:active{transform:translateY(2px);box-shadow:inset 0 1px rgba(255,255,255,.35),0 0 #2b43c2}
+.topbar__signin svg{width:15px;height:15px;fill:#fff;flex-shrink:0}
+.user-pill{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 12px 0 6px;border-radius:10px;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.24);box-shadow:inset 0 1px rgba(255,255,255,.18),0 2px rgba(0,0,0,.22);font-weight:800;font-size:.88rem;cursor:pointer;transition:filter .12s}
+.user-pill:hover{filter:brightness(1.1)}
+.user-pill__avatar{width:28px;height:28px;border-radius:7px;background:rgba(255,255,255,.3);object-fit:cover;flex-shrink:0}
+
+/* MAIN */
+.app-main{position:relative;z-index:1;width:100%;max-width:var(--maxw);margin:0 auto;padding:calc(var(--topbar-h) + var(--safe-top) + clamp(16px,3vh,28px)) 16px calc(clamp(24px,4vh,40px) + var(--safe-bottom));display:flex;flex-direction:column;gap:clamp(14px,2.5vh,20px);animation:rise .75s .04s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* SEARCH */
+.search-wrap{width:min(100%,480px);margin:0 auto;position:relative;z-index:20}
+.search-box{display:flex;align-items:center;gap:9px;padding:0 16px;height:48px;border-radius:999px;background:rgba(14,20,36,.18);border:1.5px solid rgba(255,255,255,.22);box-shadow:inset 0 1px rgba(255,255,255,.14),0 6px 18px rgba(0,0,0,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:border-color .18s}
+.search-box:focus-within{border-color:rgba(142,217,106,.7)}
+.search-box svg{width:18px;height:18px;stroke:rgba(255,255,255,.75);fill:none;stroke-width:2.2;stroke-linecap:round;flex-shrink:0}
+.search-box input{flex:1;border:0;background:transparent;outline:none;font-size:.96rem;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.search-box input::placeholder{color:rgba(255,255,255,.6);font-weight:700}
+
+/* HERO */
+.hero{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.hero__title{font-size:clamp(1.7rem,5vw,2.4rem);font-weight:900;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.22);line-height:1.1}
+.hero__title em{font-style:normal;color:var(--gold);text-shadow:0 2px 6px rgba(0,0,0,.28)}
+.hero__sub{font-size:.92rem;font-weight:700;color:rgba(255,255,255,.85);text-shadow:0 1px 3px rgba(0,0,0,.2);max-width:380px;line-height:1.55}
+.hero__cta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:2px}
+
+/* BRICK BTN */
+.brick-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 22px;min-height:46px;border:2.5px solid var(--ink);border-radius:var(--radius-m);font-family:inherit;font-weight:900;font-size:.92rem;color:#fff;background:var(--green);text-shadow:0 2px 0 rgba(0,0,0,.2);box-shadow:inset 0 1px rgba(255,255,255,.28),0 5px 0 var(--green-deep);transition:transform .1s,box-shadow .1s,filter .1s;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.brick-btn:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:inset 0 1px rgba(255,255,255,.28),0 7px 0 var(--green-deep)}
+.brick-btn:active{transform:translateY(3px);box-shadow:inset 0 1px rgba(255,255,255,.28),0 2px 0 var(--green-deep)}
+.brick-btn--ghost{background:rgba(255,255,255,.92);color:var(--text-0);text-shadow:none;box-shadow:inset 0 1px rgba(255,255,255,.9),0 5px 0 var(--surface-line);border-color:rgba(36,48,24,.18)}
+.brick-btn--ghost:hover{box-shadow:inset 0 1px rgba(255,255,255,.9),0 7px 0 var(--surface-line)}
+.brick-btn--ghost:active{box-shadow:inset 0 1px rgba(255,255,255,.9),0 2px 0 var(--surface-line)}
+.brick-btn--gold{background:var(--gold);color:var(--ink);text-shadow:0 1px 0 rgba(255,255,255,.3);border-color:var(--gold-deep);box-shadow:inset 0 1px rgba(255,255,255,.4),0 5px 0 var(--gold-deep)}
+.brick-btn--gold:hover{box-shadow:inset 0 1px rgba(255,255,255,.4),0 7px 0 var(--gold-deep)}
+.brick-btn--gold:active{box-shadow:inset 0 1px rgba(255,255,255,.4),0 2px 0 var(--gold-deep)}
+.brick-btn:disabled{opacity:.45;cursor:default;transform:none !important;filter:none !important}
+.brick-btn svg{width:15px;height:15px;fill:currentColor;flex-shrink:0}
+
+/* CHIPS */
+.chips{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(14,20,36,.2);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px rgba(255,255,255,.12),0 3px 10px rgba(0,0,0,.18);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;font-weight:800;font-size:.8rem;cursor:pointer;transition:background .18s,border-color .18s,transform .12s;white-space:nowrap}
+.chip:hover{transform:translateY(-1px);background:rgba(14,20,36,.32);border-color:rgba(255,255,255,.3)}
+.chip__chev{font-size:.7rem;opacity:.6;font-weight:900}
+.chip--live{border-color:rgba(142,217,106,.55)}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--leaf);flex-shrink:0;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* CARD */
+.card{background:var(--surface);border:2px solid var(--surface-line);border-radius:var(--radius-l);box-shadow:var(--shadow-card);padding:18px}
+.section-label{display:flex;align-items:center;gap:8px;font-size:.78rem;font-weight:900;letter-spacing:.5px;text-transform:uppercase;color:var(--text-2);margin-bottom:14px}
+.section-label__dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0}
+
+/* BALANCE BAR */
+.balance-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:var(--radius-m);background:var(--surface-2);border:1.5px solid var(--surface-line)}
+.balance-bar__left{display:flex;align-items:center;gap:10px}
+.balance-bar__icon{width:26px;height:26px;fill:var(--gold-deep)}
+.balance-bar__amount{font-size:1.15rem;font-weight:900;color:var(--text-0)}
+.balance-bar__label{font-size:.72rem;font-weight:800;color:var(--text-2);margin-top:1px}
+.balance-bar__earn{font-size:.8rem;font-weight:900;color:var(--text-2);cursor:pointer;transition:color .15s;background:none;border:none;padding:0;font-family:inherit}
+.balance-bar__earn:hover{color:var(--text-1)}
+.balance-bar__redeem{display:inline-flex;align-items:center;gap:5px;font-size:.8rem;font-weight:900;color:#fff;background:var(--green);border:2px solid var(--ink);border-radius:var(--radius-s);padding:6px 12px;box-shadow:0 3px 0 var(--green-deep);transition:transform .1s,box-shadow .1s;text-decoration:none;white-space:nowrap}
+.balance-bar__redeem:hover{transform:translateY(-1px);box-shadow:0 4px 0 var(--green-deep)}
+.balance-bar__redeem:active{transform:translateY(2px);box-shadow:0 1px 0 var(--green-deep)}
+
+/* GAG TRACKER DROPDOWN */
+.tracker-dropdown{background:var(--surface);border:2px solid var(--surface-line);border-radius:var(--radius-l);box-shadow:var(--shadow-card);overflow:hidden}
+.tracker-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:none;border:none;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
+.tracker-toggle:hover{background:var(--surface-2)}
+.tracker-toggle__left{display:flex;align-items:center;gap:10px}
+.tracker-toggle__label{font-size:.9rem;font-weight:900;color:var(--text-0)}
+.tracker-toggle__sub{font-size:.75rem;font-weight:700;color:var(--text-2);margin-top:1px}
+.tracker-toggle__live{display:flex;align-items:center;gap:5px;font-size:.75rem;font-weight:800;color:var(--green-deep)}
+.tracker-toggle__chev{transition:transform .22s cubic-bezier(.2,.9,.3,1);color:var(--text-2);flex-shrink:0}
+.tracker-toggle__chev svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
+.tracker-dropdown.is-open .tracker-toggle__chev{transform:rotate(180deg)}
+.tracker-body{display:none;border-top:1.5px solid var(--surface-line)}
+.tracker-dropdown.is-open .tracker-body{display:block}
+.tracker-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:14px 16px 0}
+.tracker-tab{padding:6px 13px;border-radius:999px;border:1.5px solid var(--surface-line);background:var(--surface-2);font-family:inherit;font-size:.78rem;font-weight:900;color:var(--text-2);cursor:pointer;transition:all .15s;white-space:nowrap}
+.tracker-tab.is-active{background:var(--green);border-color:var(--green-deep);color:#fff;box-shadow:0 3px 0 var(--green-deep)}
+.tracker-tab:hover:not(.is-active){border-color:var(--green);color:var(--green-deep)}
+.tracker-content{padding:14px 16px 16px}
+.tracker-note{font-size:.72rem;font-weight:700;color:var(--text-2);margin-top:10px;line-height:1.5}
+
+/* STOCK ITEMS */
+.stock-items{display:flex;flex-wrap:wrap;gap:8px}
+.stock-item{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--surface-2);border:1.5px solid var(--surface-line);border-radius:var(--radius-m);min-width:0;transition:border-color .15s}
+.stock-item:hover{border-color:rgba(103,194,63,.4)}
+.stock-item__img{width:32px;height:32px;object-fit:contain;flex-shrink:0;background:transparent}
+.stock-item__info{min-width:0}
+.stock-item__name{font-size:.82rem;font-weight:800;color:var(--text-0);white-space:nowrap}
+.stock-item__qty{font-size:.7rem;font-weight:700;color:var(--text-2)}
+.stock-rarity-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.rarity-common{background:#9aa6a0}
+.rarity-uncommon{background:#4caf50}
+.rarity-rare{background:#2f95ff}
+.rarity-epic{background:#9a55f0}
+.rarity-legendary{background:#f0a81e}
+.rarity-mythic{background:#ff5e8c}
+.rarity-super{background:#ff3333}
+.stock-empty{font-size:.85rem;font-weight:800;color:var(--text-2);padding:8px 0}
+.stock-loading{font-size:.82rem;font-weight:800;color:var(--text-2);display:flex;align-items:center;gap:8px}
+.stock-spinner{width:14px;height:14px;border:2px solid var(--surface-line);border-top-color:var(--green);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.stock-updated{font-size:.7rem;font-weight:700;color:var(--text-2);margin-top:8px}
+
+/* DAY/NIGHT */
+.dn-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--radius-m);background:var(--surface-2);border:1.5px solid var(--surface-line)}
+.dn-phase__label{font-size:.7rem;font-weight:900;letter-spacing:.4px;text-transform:uppercase;color:var(--text-2)}
+.dn-phase__time{font-size:1.05rem;font-weight:900;color:var(--text-0);font-variant-numeric:tabular-nums}
+.dn-phase__time.night{color:#5571ff}
+.dn-phase--right{text-align:right}
+.dn-sep svg{width:26px;height:26px}
+.dn-track{height:6px;border-radius:999px;background:var(--surface-line);overflow:hidden;margin:10px 0 6px}
+.dn-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gold),var(--green));transition:width .5s}
+.dn-fill.night{background:linear-gradient(90deg,#5571ff,#8844cc)}
+.moon-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.moon-stat{padding:8px 10px;background:var(--surface-2);border:1.5px solid var(--surface-line);border-radius:var(--radius-m)}
+.moon-stat__label{font-size:.68rem;font-weight:900;text-transform:uppercase;letter-spacing:.4px;color:var(--text-2)}
+.moon-stat__val{font-size:.95rem;font-weight:900;margin-top:2px}
+
+/* PREDICTIONS */
+.pred-list{display:flex;flex-direction:column;gap:10px}
+.pred-card{background:var(--surface-2);border:1.5px solid var(--surface-line);border-radius:var(--radius-m);padding:14px;transition:border-color .15s}
+.pred-card:hover{border-color:rgba(103,194,63,.45)}
+.pred-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.pred-tag{font-size:.68rem;font-weight:900;letter-spacing:.5px;text-transform:uppercase;padding:3px 9px;border-radius:999px}
+.tag-event{background:#d1f0ff;color:#0b5f90}
+.tag-drop{background:#fef3cc;color:#7a4f00}
+.tag-update{background:#ede0ff;color:#4f2095}
+.tag-night{background:#e8e8ff;color:#2b2b9e}
+.pred-closes{font-size:.74rem;font-weight:800;color:var(--text-2)}
+.pred-q{font-size:.9rem;font-weight:900;color:var(--text-0);line-height:1.45;margin-bottom:11px}
+.pred-opts{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.pred-opt{padding:8px 10px;border-radius:var(--radius-s);border:2px solid var(--surface-line);background:var(--surface);font-family:inherit;font-size:.82rem;font-weight:800;color:var(--text-1);display:flex;justify-content:space-between;align-items:center;gap:6px;cursor:pointer;transition:border-color .12s,background .12s,color .12s;text-align:left}
+.pred-opt:hover{border-color:var(--green);color:var(--green-deep);background:#f0f9e8}
+.pred-opt.is-sel{border-color:var(--green);color:var(--green-deep);background:#f0f9e8}
+.pred-pct{font-size:.74rem;font-weight:700;color:var(--text-2);white-space:nowrap;flex-shrink:0}
+.pred-opt.is-sel .pred-pct{color:var(--green-deep)}
+
+/* BET ROW */
+.bet-row{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1.5px solid var(--surface-line)}
+.bet-row__label{font-size:.76rem;font-weight:900;color:var(--text-2);white-space:nowrap}
+.bet-input-wrap{display:flex;align-items:center;gap:6px;flex:1}
+.bet-input-wrap svg{width:13px;height:13px;fill:var(--gold-deep);flex-shrink:0}
+.bet-input{width:80px;padding:5px 8px;border:2px solid var(--surface-line);border-radius:var(--radius-s);background:var(--surface);font-family:inherit;font-size:.82rem;font-weight:900;color:var(--text-0);outline:none;transition:border-color .15s;-moz-appearance:textfield}
+.bet-input:focus{border-color:var(--green)}
+.bet-input::-webkit-outer-spin-button,.bet-input::-webkit-inner-spin-button{-webkit-appearance:none}
+.bet-presets{display:flex;gap:4px}
+.bet-preset{padding:4px 8px;border-radius:6px;border:1.5px solid var(--surface-line);background:var(--surface-2);font-family:inherit;font-size:.72rem;font-weight:900;color:var(--text-2);cursor:pointer;transition:all .12s}
+.bet-preset:hover{border-color:var(--green);color:var(--green-deep);background:#f0f9e8}
+.pred-foot{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.pred-voters{font-size:.75rem;font-weight:800;color:var(--text-2);display:flex;align-items:center;gap:5px}
+.pred-voters svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.pred-win{font-size:.78rem;font-weight:900;color:var(--green-deep);display:flex;align-items:center;gap:4px}
+.pred-win svg{width:13px;height:13px;fill:var(--gold-deep)}
+/* REDEEM GRID */
+.redeem-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.redeem-item{background:var(--surface-2);border:1.5px solid var(--surface-line);border-radius:var(--radius-m);padding:12px;display:flex;flex-direction:column;gap:8px;transition:border-color .15s}
+.redeem-item:hover{border-color:rgba(103,194,63,.4)}
+.redeem-item__header{display:flex;align-items:center;gap:7px}
+.redeem-item__dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.redeem-item__name{font-size:.85rem;font-weight:900;color:var(--text-0);flex:1;min-width:0}
+.redeem-item__badge{font-size:.65rem;font-weight:900;padding:2px 7px;border-radius:999px;white-space:nowrap;flex-shrink:0}
+.redeem-item__cost{display:flex;align-items:center;gap:4px;font-size:.8rem;font-weight:900;color:var(--gold-deep)}
+.redeem-item__cost svg{width:13px;height:13px;fill:var(--gold-deep)}
+.redeem-item__btn{width:100%;padding:8px;border-radius:var(--radius-s);border:2px solid var(--ink);background:var(--green);color:#fff;font-family:inherit;font-size:.8rem;font-weight:900;cursor:pointer;box-shadow:0 3px 0 var(--green-deep);transition:transform .1s,box-shadow .1s;text-align:center}
+.redeem-item__btn:hover{transform:translateY(-1px);box-shadow:0 4px 0 var(--green-deep)}
+.redeem-item__btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--green-deep)}
+.redeem-item__btn:disabled{opacity:.45;cursor:default;transform:none;box-shadow:0 3px 0 var(--green-deep)}
+.badge-common{background:#f0f0ee;color:#6a7268}
+.badge-uncommon{background:#e8f5e9;color:#2e7d32}
+.badge-rare{background:#e3f2fd;color:#1565c0}
+.badge-epic{background:#f3e5f5;color:#6a1b9a}
+.badge-legendary{background:#fff8e1;color:#e65100}
+.badge-mythic{background:#fce4ec;color:#880e4f}
+.badge-super{background:#ffebee;color:#b71c1c}
+.rarity-common{background:#9aa6a0}
+.rarity-uncommon{background:#4caf50}
+.rarity-rare{background:#2f95ff}
+.rarity-epic{background:#9a55f0}
+.rarity-legendary{background:#f0a81e}
+.rarity-mythic{background:#ff5e8c}
+.rarity-super{background:#ff3333}
+
+/* BUY MODAL */
+.buy-modal-detail{padding:12px;background:var(--surface-2);border:1.5px solid var(--surface-line);border-radius:var(--radius-m);font-size:.85rem;font-weight:700;color:var(--text-1);line-height:1.6}
+.pred-confirm-btn{width:100%;margin-top:10px;padding:10px;border-radius:var(--radius-m);border:2.5px solid var(--ink);background:var(--green);color:#fff;font-family:inherit;font-size:.88rem;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:inset 0 1px rgba(255,255,255,.28),0 4px 0 var(--green-deep);transition:transform .1s,box-shadow .1s,filter .1s;animation:confirmpop .18s cubic-bezier(.2,.9,.3,1)}
+@keyframes confirmpop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.pred-confirm-btn:hover{transform:translateY(-1px);filter:brightness(1.06);box-shadow:inset 0 1px rgba(255,255,255,.28),0 6px 0 var(--green-deep)}
+.pred-confirm-btn:active{transform:translateY(3px);box-shadow:inset 0 1px rgba(255,255,255,.28),0 1px 0 var(--green-deep)}
+.pred-confirm-btn[hidden]{display:none!important}
+.pred-card--locked{position:relative;overflow:hidden}
+.pred-card--locked .pred-q,.pred-card--locked .pred-opts,.pred-card--locked .bet-row,.pred-card--locked .pred-foot{filter:blur(3px);pointer-events:none;user-select:none}
+.lock-gate{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;z-index:2;background:rgba(243,248,238,.75);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);border-radius:calc(var(--radius-m) - 2px);border:none;width:100%;font-family:inherit}
+.lock-gate:hover{background:rgba(240,249,232,.9)}
+.lock-gate__icon{width:28px;height:28px;fill:var(--text-2)}
+.lock-gate__text{font-size:.8rem;font-weight:900;color:var(--text-1)}
+
+/* MISSIONS */
+.mission-list{display:flex;flex-direction:column;gap:7px}
+.mission-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--radius-m);border:1.5px solid var(--surface-line);background:var(--surface);text-decoration:none;transition:border-color .15s,background .15s}
+.mission-row:hover{border-color:var(--green);background:#f4fbee}
+.mission-img{width:40px;height:40px;border-radius:9px;object-fit:cover;flex-shrink:0;background:var(--surface-2)}
+.mission-img-ph{width:40px;height:40px;border-radius:9px;background:var(--surface-2);border:1.5px solid var(--surface-line);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mission-img-ph svg{width:20px;height:20px;fill:var(--text-2)}
+.mission-info{flex:1;min-width:0}
+.mission-name{font-size:.88rem;font-weight:800;color:var(--text-0);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mission-desc{font-size:.75rem;font-weight:700;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.mission-payout{display:flex;align-items:center;gap:4px;font-size:.82rem;font-weight:900;color:var(--gold-deep);white-space:nowrap;flex-shrink:0}
+.mission-payout svg{width:14px;height:14px;fill:var(--gold-deep)}
+.mission-loading{padding:18px;text-align:center;font-size:.85rem;font-weight:800;color:var(--text-2)}
+
+/* LEADERBOARD */
+.lb-list{display:flex;flex-direction:column}
+.lb-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1.5px solid var(--surface-line)}
+.lb-row:last-child{border-bottom:none}
+.lb-rank{width:22px;font-size:.85rem;font-weight:900;color:var(--text-2);text-align:center;flex-shrink:0}
+.lb-rank--1{color:var(--gold-deep)}
+.lb-rank--2{color:#888}
+.lb-rank--3{color:var(--brown-deep)}
+.lb-avatar{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:.72rem;font-weight:900;color:#fff;flex-shrink:0}
+.lb-name{flex:1;font-size:.88rem;font-weight:800;color:var(--text-0);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-acc{font-size:.74rem;font-weight:800;color:var(--text-2);white-space:nowrap;flex-shrink:0}
+.lb-score{font-size:.88rem;font-weight:900;color:var(--green-deep);white-space:nowrap;flex-shrink:0;min-width:48px;text-align:right}
+
+/* EXPLORE */
+.explore-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.explore-link{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border-radius:var(--radius-m);background:var(--surface-2);border:1.5px solid var(--surface-line);font-size:.8rem;font-weight:900;color:var(--text-0);cursor:pointer;transition:border-color .15s,background .15s,transform .12s;text-align:center}
+.explore-link:hover{border-color:var(--green);background:#edf8e4;transform:translateY(-2px)}
+.explore-link svg{width:22px;height:22px;flex-shrink:0}
+.explore-link span{font-size:.78rem;color:var(--text-1)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;z-index:200;background:rgba(36,48,24,.5);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:20px;animation:mfade .18s ease both}
+@keyframes mfade{from{opacity:0}}
+.modal-overlay[hidden]{display:none!important;animation:none}
+.modal{background:var(--surface);border:2px solid var(--surface-line);border-radius:var(--radius-l);box-shadow:0 20px 60px rgba(36,60,24,.28);padding:24px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:16px;animation:mpop .22s cubic-bezier(.2,.9,.3,1) both}
+@keyframes mpop{from{opacity:0;transform:translateY(10px) scale(.97)}}
+.modal--wide{max-width:400px}
+.modal__title{font-size:1.1rem;font-weight:900;color:var(--text-0)}
+.modal__sub{font-size:.86rem;font-weight:700;color:var(--text-1);line-height:1.55}
+.modal__field{display:flex;align-items:center;gap:9px;padding:0 13px;height:46px;border-radius:var(--radius-m);border:2px solid var(--surface-line);background:var(--surface-2);transition:border-color .15s}
+.modal__field:focus-within{border-color:var(--green)}
+.modal__field svg{width:16px;height:16px;fill:var(--text-2);flex-shrink:0}
+.modal__field input{flex:1;border:0;background:transparent;outline:none;font-size:.92rem;font-weight:800;color:var(--text-0)}
+.modal__field input::placeholder{color:var(--text-2)}
+.modal__actions{display:flex;gap:8px}
+.modal__cancel{flex-shrink:0;padding:10px 16px;border-radius:var(--radius-m);border:2px solid var(--surface-line);background:var(--surface-2);font-family:inherit;font-weight:800;font-size:.88rem;color:var(--text-1);cursor:pointer;transition:background .15s}
+.modal__cancel:hover{background:var(--surface-line)}
+.modal__confirm{flex:1}
+
+/* VERIFICATION STEP */
+.verify-step{display:flex;flex-direction:column;gap:14px}
+.verify-back{display:inline-flex;align-items:center;gap:5px;font-size:.8rem;font-weight:800;color:var(--text-2);cursor:pointer;background:none;border:none;padding:0;font-family:inherit;transition:color .15s;align-self:flex-start}
+.verify-back:hover{color:var(--text-0)}
+.verify-back svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
+.verify-user{display:flex;align-items:center;gap:10px;margin-bottom:2px}
+.verify-user__avatar{width:40px;height:40px;border-radius:10px;object-fit:cover;flex-shrink:0;background:var(--surface-line)}
+.verify-user__name{font-size:1rem;font-weight:900;color:var(--text-0)}
+.verify-user__id{font-size:.74rem;font-weight:700;color:var(--text-2);margin-top:1px}
+.verify-instruct{font-size:.84rem;font-weight:700;color:var(--text-1);line-height:1.55}
+.verify-instruct strong{color:var(--text-0)}
+.verify-code-box{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-radius:var(--radius-m);background:var(--surface-2);border:2px solid var(--surface-line);gap:10px}
+.verify-code{font-family:'Courier New',Courier,monospace;font-size:1rem;font-weight:900;color:var(--green-deep);letter-spacing:1.5px;user-select:all}
+.verify-copy{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:8px;border:1.5px solid var(--surface-line);background:var(--surface);font-family:inherit;font-size:.78rem;font-weight:800;color:var(--text-1);cursor:pointer;transition:all .15s;white-space:nowrap;flex-shrink:0}
+.verify-copy:hover{border-color:var(--green);color:var(--green-deep);background:#f0f9e8}
+.verify-copy svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.verify-steps-list{font-size:.8rem;font-weight:700;color:var(--text-2);line-height:1.7;padding-left:0;list-style:none;counter-reset:vs}
+.verify-steps-list li{counter-increment:vs;display:flex;gap:6px}
+.verify-steps-list li::before{content:counter(vs)'.';font-weight:900;color:var(--text-1);flex-shrink:0}
+.verify-btn{width:100%;padding:12px;border-radius:var(--radius-m);border:2.5px solid var(--ink);background:var(--green);color:#fff;font-family:inherit;font-size:.92rem;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:inset 0 1px rgba(255,255,255,.28),0 5px 0 var(--green-deep);transition:transform .1s,box-shadow .1s,filter .1s;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.verify-btn:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:inset 0 1px rgba(255,255,255,.28),0 7px 0 var(--green-deep)}
+.verify-btn:active{transform:translateY(3px);box-shadow:inset 0 1px rgba(255,255,255,.28),0 2px 0 var(--green-deep)}
+.verify-btn:disabled{opacity:.5;cursor:default;transform:none!important;filter:none!important}
+.verify-btn svg{width:16px;height:16px;fill:#fff;flex-shrink:0}
+.verify-newcode{font-size:.78rem;font-weight:800;color:var(--text-2);text-align:center;cursor:pointer;background:none;border:none;font-family:inherit;transition:color .15s;display:flex;align-items:center;justify-content:center;gap:5px}
+.verify-newcode:hover{color:var(--text-1)}
+.verify-newcode svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.verify-error{font-size:.82rem;font-weight:800;color:var(--red);text-align:center;padding:8px 12px;border-radius:var(--radius-s);background:#fff0f0;border:1.5px solid rgba(224,82,82,.2)}
+.verify-spinner{width:16px;height:16px;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+
+/* USER PREVIEW */
+.user-preview{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--radius-m);background:var(--surface-2);border:1.5px solid var(--surface-line)}
+.user-preview__avatar{width:44px;height:44px;border-radius:10px;background:var(--surface-line);object-fit:cover;flex-shrink:0}
+.user-preview__avatar-ph{width:44px;height:44px;border-radius:10px;background:var(--surface-line);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.user-preview__avatar-ph svg{width:24px;height:24px;fill:var(--text-2)}
+.user-preview__name{font-size:.95rem;font-weight:900;color:var(--text-0)}
+.user-preview__id{font-size:.76rem;font-weight:700;color:var(--text-2);margin-top:1px}
+.user-preview__bonus{font-size:.78rem;font-weight:800;color:var(--green-deep);display:flex;align-items:center;gap:4px;margin-top:4px}
+.user-preview__bonus svg{width:13px;height:13px;fill:var(--gold-deep)}
+.user-preview--error{border-color:var(--red)}
+.user-preview--error .user-preview__name{color:var(--red)}
+
+/* ADMIN PANEL */
+.admin-btn{display:inline-flex;align-items:center;gap:5px;height:40px;padding:0 12px;border-radius:10px;font:inherit;font-weight:800;font-size:.82rem;color:#fff;background:linear-gradient(180deg,#e05252,#b83c3c);box-shadow:inset 0 1px rgba(255,255,255,.25),0 2px #8a2020;cursor:pointer;border:none;white-space:nowrap;transition:filter .12s}
+.admin-btn:hover{filter:brightness(1.1)}
+.admin-btn svg{width:14px;height:14px;fill:#fff}
+.admin-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.admin-tab{padding:7px 14px;border-radius:999px;border:1.5px solid var(--surface-line);background:var(--surface-2);font:inherit;font-size:.78rem;font-weight:900;color:var(--text-2);cursor:pointer;transition:all .15s}
+.admin-tab.is-active{background:var(--red);border-color:var(--red-deep);color:#fff}
+.admin-tab:hover:not(.is-active){border-color:var(--red);color:var(--red)}
+.admin-pane{display:none}
+.admin-pane.is-active{display:block}
+.admin-field{display:flex;flex-direction:column;gap:5px}
+.admin-field label{font-size:.76rem;font-weight:900;color:var(--text-2);text-transform:uppercase;letter-spacing:.4px}
+.admin-field input,.admin-field textarea,.admin-field select{padding:8px 12px;border:2px solid var(--surface-line);border-radius:var(--radius-s);background:var(--surface-2);font:inherit;font-size:.85rem;font-weight:700;color:var(--text-0);outline:none;transition:border-color .15s;resize:vertical}
+.admin-field input:focus,.admin-field textarea:focus{border-color:var(--green)}
+.admin-form{display:flex;flex-direction:column;gap:10px}
+.admin-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--radius-s);background:var(--surface-2);border:1.5px solid var(--surface-line)}
+.admin-row__name{flex:1;font-size:.85rem;font-weight:800;color:var(--text-0)}
+.admin-row__sub{font-size:.72rem;font-weight:700;color:var(--text-2)}
+.admin-small-btn{padding:5px 10px;border-radius:6px;border:1.5px solid var(--surface-line);background:var(--surface);font:inherit;font-size:.72rem;font-weight:900;color:var(--text-1);cursor:pointer;transition:all .12s;white-space:nowrap}
+.admin-small-btn:hover{border-color:var(--green);color:var(--green-deep)}
+.admin-small-btn--red{border-color:rgba(224,82,82,.3);color:var(--red)}
+.admin-small-btn--red:hover{border-color:var(--red);background:#fff0f0}
+.admin-chat-msg{display:flex;align-items:flex-start;gap:8px;padding:6px 8px;border-radius:6px;font-size:.8rem;font-weight:700;color:var(--text-0);transition:background .12s}
+.admin-chat-msg:hover{background:var(--surface-2)}
+.admin-chat-msg__author{font-weight:900;color:var(--text-1);white-space:nowrap;flex-shrink:0}
+.admin-chat-msg__text{flex:1;word-break:break-word}
+.admin-chat-msg__actions{display:flex;gap:4px;flex-shrink:0}
+
+/* SEARCH RESULTS */
+.search-results{position:absolute;top:54px;left:0;right:0;background:var(--surface);border:2px solid var(--surface-line);border-radius:var(--radius-l);box-shadow:0 12px 40px rgba(36,60,24,.2);max-height:320px;overflow-y:auto;z-index:25;display:none}
+.search-results.is-open{display:block}
+.search-result{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;transition:background .12s;border-bottom:1px solid var(--surface-line)}
+.search-result:last-child{border-bottom:none}
+.search-result:hover{background:var(--surface-2)}
+.search-result__icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.7rem;font-weight:900;color:#fff}
+.search-result__text{font-size:.85rem;font-weight:800;color:var(--text-0)}
+.search-result__sub{font-size:.72rem;font-weight:700;color:var(--text-2)}
+.search-empty{padding:16px;text-align:center;font-size:.85rem;font-weight:800;color:var(--text-2)}
+
+/* TOAST */
+.toast{position:fixed;bottom:calc(20px + var(--safe-bottom));left:50%;transform:translateX(-50%) translateY(20px);z-index:400;background:var(--ink);color:#fff;font-size:.88rem;font-weight:800;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:all .3s;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.toast.is-show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* LIVE CHAT */
+.chat-bubble{position:fixed;bottom:calc(24px + var(--safe-bottom));right:20px;z-index:100;width:46px;height:46px;border-radius:50%;background:var(--green);border:2.5px solid var(--ink);box-shadow:0 4px 0 var(--green-deep),0 8px 20px rgba(36,60,24,.25);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent}
+.chat-bubble:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--green-deep),0 10px 24px rgba(36,60,24,.3)}
+.chat-bubble:active{transform:translateY(2px);box-shadow:0 2px 0 var(--green-deep)}
+.chat-bubble svg{width:22px;height:22px;fill:#fff}
+.chat-badge{position:absolute;top:-4px;right:-4px;width:18px;height:18px;border-radius:50%;background:var(--red);border:2px solid var(--surface);display:grid;place-items:center;font-size:.6rem;font-weight:900;color:#fff}
+.chat-panel{position:fixed;bottom:calc(80px + var(--safe-bottom));right:20px;z-index:100;width:min(320px,calc(100vw - 32px));background:var(--surface);border:2px solid var(--surface-line);border-radius:var(--radius-l);box-shadow:0 12px 40px rgba(36,60,24,.2);display:flex;flex-direction:column;overflow:hidden;animation:chatpop .2s cubic-bezier(.2,.9,.3,1)}
+@keyframes chatpop{from{opacity:0;transform:translateY(12px) scale(.97)}}
+.chat-panel[hidden]{display:none}
+.chat-panel__head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1.5px solid var(--surface-line);background:var(--surface-2)}
+.chat-panel__title{font-size:.9rem;font-weight:900;color:var(--text-0);display:flex;align-items:center;gap:7px}
+.chat-panel__close{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface-line);cursor:pointer;border:none;transition:background .15s}
+.chat-panel__close:hover{background:var(--surface-line)}
+.chat-panel__close svg{width:14px;height:14px;fill:none;stroke:var(--text-1);stroke-width:2.5;stroke-linecap:round}
+.chat-messages{height:220px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth}
+.chat-msg{display:flex;flex-direction:column;gap:3px;max-width:90%}
+.chat-msg--me{align-self:flex-end;align-items:flex-end}
+.chat-msg__meta{display:flex;align-items:baseline;gap:6px}
+.chat-msg__meta--me{justify-content:flex-end}
+.chat-msg__author{font-size:.68rem;font-weight:800;color:var(--text-1)}
+.chat-msg__time{font-size:.62rem;font-weight:700;color:var(--text-2)}
+.chat-msg__bubble{padding:7px 11px;border-radius:12px;font-size:.82rem;font-weight:700;color:var(--text-0);background:var(--surface-2);border:1.5px solid var(--surface-line);line-height:1.4;word-break:break-word}
+.chat-msg--me .chat-msg__bubble{background:var(--green);color:#fff;border-color:var(--green-deep)}
+.chat-input-row{display:flex;gap:6px;padding:10px 12px;border-top:1.5px solid var(--surface-line);background:var(--surface-2)}
+.chat-input{flex:1;padding:8px 11px;border:1.5px solid var(--surface-line);border-radius:var(--radius-s);background:var(--surface);font-family:inherit;font-size:.82rem;font-weight:700;color:var(--text-0);outline:none;transition:border-color .15s}
+.chat-input:focus{border-color:var(--green)}
+.chat-send{padding:8px 12px;border-radius:var(--radius-s);border:2px solid var(--green-deep);background:var(--green);color:#fff;font-family:inherit;font-size:.8rem;font-weight:900;cursor:pointer;transition:filter .12s}
+.chat-send:hover{filter:brightness(1.08)}
+
+/* FOOTER */
+.site-footer{position:relative;z-index:1;width:100%;max-width:var(--maxw);margin:4px auto 0;padding:16px 20px calc(18px + var(--safe-bottom));border-top:1px solid rgba(255,255,255,.16)}
+.site-footer__nav{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 16px;margin-bottom:8px}
+.site-footer__nav a{font-weight:800;font-size:.82rem;color:rgba(255,255,255,.55);transition:color .15s}
+.site-footer__nav a:hover{color:rgba(255,255,255,.9)}
+.site-footer__fine{font-size:.72rem;font-weight:700;color:rgba(255,255,255,.4);text-align:center;line-height:1.5}
+
+@media(max-width:480px){.hero__title{font-size:1.65rem}.topbar__logo{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+
+<div class="sky" aria-hidden="true">
+  <div class="sky__grad"></div>
+  <div class="sky__clouds">
+    <div class="cloud cloud--a"></div>
+    <div class="cloud cloud--b"></div>
+    <div class="cloud cloud--c"></div>
+  </div>
+  <div class="sky__sun"></div>
+</div>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="topbar__home" href="/" aria-label="Growify home">
+      <div class="avatar"><span class="avatar__face">^_^</span></div>
+      <span class="topbar__logo"><span>grow</span>ify</span>
+    </a>
+    <nav id="nav-links" style="display:none;align-items:center;gap:4px;margin-right:auto;margin-left:12px">
+      <a href="#preds-section" onclick="scrollToSection(event,'preds-section')" style="font-size:.78rem;font-weight:800;color:rgba(255,255,255,.75);padding:4px 8px;border-radius:6px;transition:color .15s,background .15s" onmouseover="this.style.color='#fff';this.style.background='rgba(255,255,255,.1)'" onmouseout="this.style.color='rgba(255,255,255,.75)';this.style.background='transparent'">Predictions</a>
+      <a href="#redeem-section" onclick="scrollToSection(event,'redeem-section')" style="font-size:.78rem;font-weight:900;color:var(--gold);padding:4px 8px;border-radius:6px;transition:color .15s,background .15s" onmouseover="this.style.background='rgba(255,255,255,.1)'" onmouseout="this.style.background='transparent'">Redeem</a>
+    </nav>
+    <div class="topbar__actions">
+      <!-- Seeds always visible left of signin -->
+      <button class="topbar__seeds" id="topbar-seeds" onclick="openModal('missions-modal');loadOffers()" aria-label="Seeds balance — earn more">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c0-5 0-8 0-8M12 13c-1.4-2.8-4.2-3.8-6.5-3.8C5.5 12.5 7.8 15 12 15zM12 11c1.1-2.8 3.7-4.2 6.5-4.2C18.5 10.3 16 13.2 12 13z"/></svg>
+        <span class="topbar__seeds-count" id="topbar-seed-count">0</span>
+      </button>
+      <button class="admin-btn" id="admin-btn" hidden onclick="openModal('admin-modal')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5A3.5 3.5 0 0 1 8.5 12 3.5 3.5 0 0 1 12 8.5a3.5 3.5 0 0 1 3.5 3.5 3.5 3.5 0 0 1-3.5 3.5m7.43-2.53c.04-.32.07-.64.07-.97s-.03-.66-.07-1l2.11-1.63c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.3-.61-.22l-2.49 1c-.52-.4-1.08-.73-1.69-.98l-.38-2.65C14.46 2.18 14.25 2 14 2h-4c-.25 0-.46.18-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1c-.23-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64L4.57 11c-.04.34-.07.67-.07 1s.03.65.07.97l-2.11 1.66c-.19.15-.25.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1.01c.52.4 1.08.73 1.69.98l.38 2.65c.03.24.24.42.49.42h4c.25 0 .46-.18.49-.42l.38-2.65c.61-.25 1.17-.58 1.69-.98l2.49 1.01c.23.09.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.66z"/></svg>
+        Admin
+      </button>
+      <div class="user-pill" id="user-pill" hidden onclick="openModal('login-modal')">
+        <img class="user-pill__avatar" id="pill-avatar" src="" alt="">
+        <span id="pill-name"></span>
+      </div>
+      <button class="topbar__signin" id="topbar-signin" onclick="openModal('login-modal')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.164 0 0 18.836 18.836 24 24 5.164 5.164 0zm9.456 14.745-5.193-1.424 1.424-5.193 5.193 1.424-1.424 5.193z"/></svg>
+        Enter username
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="login-modal" hidden role="dialog" aria-modal="true">
+  <div class="modal">
+    <!-- STEP 1: Username entry -->
+    <div id="login-step-1">
+      <div class="modal__title">Enter your Roblox username</div>
+      <div class="modal__sub">We'll look up your profile and verify it's really you.</div>
+      <div class="modal__field">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.164 0 0 18.836 18.836 24 24 5.164 5.164 0zm9.456 14.745-5.193-1.424 1.424-5.193 5.193 1.424-1.424 5.193z"/></svg>
+        <input type="text" id="username-input" placeholder="YourRobloxName" autocomplete="off" spellcheck="false" maxlength="20" oninput="onUsernameInput()" onkeydown="if(event.key==='Enter')goToVerify()">
+      </div>
+      <div id="user-preview-wrap" hidden></div>
+      <div class="modal__actions">
+        <button class="modal__cancel" onclick="closeModal('login-modal')">Cancel</button>
+        <button class="brick-btn modal__confirm" id="login-btn" onclick="goToVerify()" disabled>
+          Next
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 6L8.6 7.4 13.2 12l-4.6 4.6L10 18l6-6z"/></svg>
+        </button>
+      </div>
+    </div>
+    <!-- STEP 2: Verification -->
+    <div id="login-step-2" hidden>
+      <div class="verify-step">
+        <button class="verify-back" onclick="backToStep1()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+          Use a different username
+        </button>
+        <div class="verify-user" id="verify-user-info"></div>
+        <p class="verify-instruct">Add this code to your Roblox profile <strong>About</strong> section, save it, then verify:</p>
+        <div class="verify-code-box">
+          <span class="verify-code" id="verify-code"></span>
+          <button class="verify-copy" onclick="copyVerifyCode()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            <span id="copy-label">Copy</span>
+          </button>
+        </div>
+        <ol class="verify-steps-list">
+          <li>Open your Roblox profile and tap the pencil to edit your About.</li>
+          <li>Paste the code anywhere in the About text and save.</li>
+          <li>Come back here and hit Verify. You can remove the code afterwards.</li>
+        </ol>
+        <div id="verify-error" hidden></div>
+        <button class="verify-btn" id="verify-btn" onclick="doVerify()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12l2 2 4-4m5.618-2.382A10 10 0 1 1 16.382 3.382" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Verify &amp; Log In
+        </button>
+        <button class="verify-newcode" id="newcode-btn" onclick="genNewCode()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0114.3-3.4L23 10M1 14l5.1 4.4A9 9 0 0020.5 15"/></svg>
+          <span id="newcode-label">Get a new code</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MISSIONS MODAL -->
+<div class="modal-overlay" id="missions-modal" hidden role="dialog" aria-modal="true" onclick="if(event.target===this)closeModal('missions-modal')">
+  <div class="modal modal--wide">
+    <div class="modal__title">Earn Seeds</div>
+    <div class="modal__sub">Complete a quick mission to earn Seeds — then redeem them for real GAG2 items.</div>
+    <div id="missions-modal-list"><div class="mission-loading">Loading missions…</div></div>
+    <button class="modal__cancel" style="width:100%;text-align:center" onclick="closeModal('missions-modal')">Close</button>
+  </div>
+</div>
+
+<!-- BUY MODAL -->
+<div class="modal-overlay" id="buy-modal" hidden role="dialog" aria-modal="true" onclick="if(event.target===this)closeModal('buy-modal')">
+  <div class="modal">
+    <div class="modal__title" id="buy-title">Redeem item</div>
+    <div class="buy-modal-detail" id="buy-detail"></div>
+    <div class="modal__actions">
+      <button class="modal__cancel" onclick="closeModal('buy-modal')">Cancel</button>
+      <button class="brick-btn brick-btn--gold modal__confirm" id="buy-confirm" onclick="confirmBuy()">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14" aria-hidden="true"><path d="M12 21c0-5 0-8 0-8M12 13c-1.4-2.8-4.2-3.8-6.5-3.8C5.5 12.5 7.8 15 12 15zM12 11c1.1-2.8 3.7-4.2 6.5-4.2C18.5 10.3 16 13.2 12 13z"/></svg>
+        Redeem
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN MODAL -->
+<div class="modal-overlay" id="admin-modal" hidden role="dialog" aria-modal="true" onclick="if(event.target===this)closeModal('admin-modal')">
+  <div class="modal modal--wide" style="max-width:460px">
+    <div class="modal__title" style="color:var(--red)">Admin Panel</div>
+    <div class="admin-tabs" id="admin-tabs">
+      <button class="admin-tab is-active" onclick="switchAdminTab('ap-preds')">Predictions</button>
+      <button class="admin-tab" onclick="switchAdminTab('ap-users')">Users</button>
+      <button class="admin-tab" onclick="switchAdminTab('ap-chat')">Chat</button>
+      <button class="admin-tab" onclick="switchAdminTab('ap-seeds')">Give Seeds</button>
+    </div>
+
+    <!-- Add Predictions -->
+    <div class="admin-pane is-active" id="ap-preds">
+      <div class="admin-form">
+        <div class="admin-field"><label>Question</label><input id="ap-q" placeholder="Will a Blood Moon appear tonight?"></div>
+        <div class="admin-field"><label>Tag</label>
+          <select id="ap-tag"><option value="night">Night event</option><option value="drop">New drop</option><option value="event">Seed shop</option><option value="update">Update</option></select>
+        </div>
+        <div class="admin-field"><label>Closes</label><input id="ap-closes" placeholder="Closes at next night"></div>
+        <div class="admin-field"><label>Options (one per line: Label, Prob%)</label><textarea id="ap-opts" rows="4" placeholder="Yes, 18&#10;No, 82"></textarea></div>
+        <button class="brick-btn" style="width:100%" onclick="adminAddPred()">Add Prediction</button>
+        <div id="ap-pred-list" style="margin-top:8px"></div>
+      </div>
+    </div>
+
+    <!-- Users -->
+    <div class="admin-pane" id="ap-users">
+      <div id="ap-users-list" style="display:flex;flex-direction:column;gap:6px"></div>
+      <p style="font-size:.74rem;font-weight:700;color:var(--text-2);margin-top:10px">User data is stored per-browser via localStorage. This panel shows the current session user.</p>
+    </div>
+
+    <!-- Chat Moderation -->
+    <div class="admin-pane" id="ap-chat">
+      <div class="admin-field" style="margin-bottom:10px">
+        <label>Muted Users</label>
+        <div id="ap-muted-list" style="display:flex;flex-wrap:wrap;gap:4px;min-height:28px"></div>
+        <div style="display:flex;gap:6px;margin-top:6px">
+          <input id="ap-mute-input" placeholder="Username to mute" style="flex:1;padding:6px 10px;border:2px solid var(--surface-line);border-radius:var(--radius-s);background:var(--surface-2);font:inherit;font-size:.82rem;font-weight:700;color:var(--text-0);outline:none">
+          <button class="admin-small-btn" onclick="adminMuteUser()">Mute</button>
+        </div>
+      </div>
+      <div class="admin-field">
+        <label>Live Chat Messages</label>
+        <div id="ap-chat-list" style="max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:2px"></div>
+      </div>
+    </div>
+
+    <!-- Give Seeds -->
+    <div class="admin-pane" id="ap-seeds">
+      <div class="admin-form">
+        <div class="admin-field"><label>Username</label><input id="ap-seed-user" placeholder="Enter Roblox username"></div>
+        <div class="admin-field"><label>Seeds to Add</label><input id="ap-seed-amount" type="number" placeholder="100" min="1"></div>
+        <button class="brick-btn brick-btn--gold" style="width:100%" onclick="adminGiveSeeds()">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M12 21c0-5 0-8 0-8M12 13c-1.4-2.8-4.2-3.8-6.5-3.8C5.5 12.5 7.8 15 12 15zM12 11c1.1-2.8 3.7-4.2 6.5-4.2C18.5 10.3 16 13.2 12 13z"/></svg>
+          Give Seeds
+        </button>
+        <div id="ap-seed-log" style="max-height:150px;overflow-y:auto;display:flex;flex-direction:column;gap:4px"></div>
+      </div>
+    </div>
+
+    <button class="modal__cancel" style="width:100%;text-align:center" onclick="closeModal('admin-modal')">Close</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- LIVE CHAT -->
+<button class="chat-bubble" id="chat-bubble" onclick="toggleChat()" aria-label="Open live chat">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+  <span class="chat-badge" id="chat-badge" hidden>3</span>
+</button>
+<div class="chat-panel" id="chat-panel" hidden>
+  <div class="chat-panel__head">
+    <div class="chat-panel__title">
+      <span class="live-dot" aria-hidden="true"></span>
+      Live chat
+    </div>
+    <button class="chat-panel__close" onclick="toggleChat()" aria-label="Close chat">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="chat-messages" id="chat-messages"></div>
+  <div class="chat-input-row">
+    <input class="chat-input" id="chat-input" placeholder="Say something…" maxlength="120" onkeydown="if(event.key==='Enter')sendChat()">
+    <button class="chat-send" onclick="sendChat()">Send</button>
+  </div>
+</div>
+
+<main class="app-main">
+
+  <div class="search-wrap">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input type="search" id="search-input" placeholder="Search predictions, pets, seeds…" autocomplete="off" aria-label="Search" oninput="doSearch()" onfocus="doSearch()">
+    </div>
+    <div class="search-results" id="search-results"></div>
+  </div>
+
+  <div class="hero">
+    <h1 class="hero__title">Predict. Earn. <em>Grow.</em></h1>
+    <p class="hero__sub">Make predictions on GAG2 events — wager Seeds and win big if you're right.</p>
+    <div class="hero__cta">
+      <button class="brick-btn" id="hero-cta" onclick="openModal('login-modal')">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="15" height="15" aria-hidden="true"><path d="M5.164 0 0 18.836 18.836 24 24 5.164 5.164 0zm9.456 14.745-5.193-1.424 1.424-5.193 5.193 1.424-1.424 5.193z"/></svg>
+        Start predicting
+      </button>
+      <button class="brick-btn brick-btn--ghost" onclick="openModal('missions-modal');loadOffers()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" width="14" height="14" aria-hidden="true"><path d="M12 21c0-5 0-8 0-8M12 13c-1.4-2.8-4.2-3.8-6.5-3.8C5.5 12.5 7.8 15 12 15zM12 11c1.1-2.8 3.7-4.2 6.5-4.2C18.5 10.3 16 13.2 12 13z"/></svg>
+        Earn Seeds
+      </button>
+      <a class="brick-btn brick-btn--gold" href="#redeem-section" onclick="scrollToSection(event,'redeem-section')">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14" aria-hidden="true"><path d="M20 12V22H4V12M22 7H2v5h20V7zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+        Redeem Seeds
+      </a>
+    </div>
+  </div>
+
+  <div class="chips">
+    <button class="chip chip--live"><span class="live-dot" aria-hidden="true"></span><span>312 live predictions</span><span class="chip__chev">›</span></button>
+    <button class="chip" id="chip-restock">
+      <svg viewBox="0 0 24 24" fill="currentColor" width="13" height="13" aria-hidden="true"><path d="M12 21c0-5 0-8 0-8M12 13c-1.4-2.8-4.2-3.8-6.5-3.8C5.5 12.5 7.8 15 12 15zM12 11c1.1-2.8 3.7-4.2 6.5-4.2C18.5 10.3 16 13.2 12 13z"/></svg>
+      <span>Restock · <strong id="restock-time">5:00</strong></span>
+      <span class="chip__chev">›</span>
+    </button>
+    <button class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="13" height="13" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Leaderboard</span><span class="chip__chev">›</span></button>
+  </div>
+
+  <!-- BALANCE -->
+  <div id="balance-section" hidden>
+    <div class="balance-bar">
+      <div class="balance-bar__left">
+        <svg class="balance-bar__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c0-5 0-8 0-8M12 13c-1.4-2.8-4.2-3.8-6.5-3.8C5.5 12.5 7.8 15 12 15zM12 11c1.1-2.8 3.7-4.2 6.5-4.2C18.5 10.3 16 13.2 12 13z"/></svg>
+        <div>
+          <div class="balance-bar__amount"><span id="balance-num">0</span> Seeds</div>
+          <div class="balance-bar__label">your balance</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="balance-bar__earn" onclick="openModal('missions-modal');loadOffers()">Earn more</button>
+        <a class="balance-bar__redeem" href="#redeem-section" onclick="scrollToSection(event,'redeem-section')">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M20 12V22H4V12M22 7H2v5h20V7zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+          Redeem items →
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAG2 LIVE TRACKER DROPDOWN -->
+  <div class="tracker-dropdown" id="tracker-dropdown">
+    <button class="tracker-toggle" onclick="toggleTracker()" aria-expanded="false" id="tracker-toggle">
+      <div class="tracker-toggle__left">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        <div>
+          <div class="tracker-toggle__label">GAG2 Live Stock</div>
+          <div class="tracker-toggle__sub">Seed Shop · Gear Shop · Day &amp; Night</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="tracker-toggle__live"><span class="live-dot" style="width:6px;height:6px" aria-hidden="true"></span><span id="tracker-updated">Live</span></div>
+        <div class="tracker-toggle__chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>
+      </div>
+    </button>
+    <div class="tracker-body">
+      <div class="tracker-tabs">
+        <button class="tracker-tab is-active" onclick="switchTab(this,'seed')">Seed Shop</button>
+        <button class="tracker-tab" onclick="switchTab(this,'gear')">Gear Shop</button>
+        <button class="tracker-tab" onclick="switchTab(this,'daynight')">Day &amp; Night</button>
+      </div>
+      <div class="tracker-content">
+        <div id="tab-seed">
+          <div class="stock-items" id="seed-stock"><div class="stock-loading"><div class="stock-spinner"></div>Loading…</div></div>
+          <div class="stock-updated" id="seed-updated"></div>
+          <p class="tracker-note">Stock is global — same on every server. Updates every 5 minutes.</p>
+        </div>
+        <div id="tab-gear" hidden>
+          <div class="stock-items" id="gear-stock"><div class="stock-loading"><div class="stock-spinner"></div>Loading…</div></div>
+          <div class="stock-updated" id="gear-updated"></div>
+          <p class="tracker-note">Gear Shop restocks on the same 5-minute global timer.</p>
+        </div>
+        <div id="tab-daynight" hidden>
+          <div class="dn-bar">
+            <div class="dn-phase">
+              <div class="dn-phase__label" id="dn-label">Day</div>
+              <div class="dn-phase__time" id="dn-time">7:30</div>
+            </div>
+            <div class="dn-sep">
+              <svg id="dn-icon" viewBox="0 0 24 24" fill="var(--gold)" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+            <div class="dn-phase dn-phase--right">
+              <div class="dn-phase__label" id="dn-next-label">Night in</div>
+              <div class="dn-phase__time" id="dn-next-time">--:--</div>
+            </div>
+          </div>
+          <div class="dn-track"><div class="dn-fill" id="dn-fill" style="width:50%"></div></div>
+          <div class="moon-grid">
+            <div class="moon-stat"><div class="moon-stat__label">Blood Moon</div><div class="moon-stat__val" style="color:var(--red)">2% per night</div></div>
+            <div class="moon-stat"><div class="moon-stat__label">Rainbow Moon</div><div class="moon-stat__val" style="color:#9a55f0">6% per night</div></div>
+            <div class="moon-stat"><div class="moon-stat__label">Gold Moon</div><div class="moon-stat__val" style="color:var(--gold-deep)">13% per night</div></div>
+            <div class="moon-stat"><div class="moon-stat__label">Full cycle</div><div class="moon-stat__val">10 min</div></div>
+          </div>
+          <p class="tracker-note">Day 7m 30s · Dusk 30s · Night 2m. All servers share the same global clock.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PREDICTIONS -->
+  <div class="card" id="preds-section">
+    <div class="section-label"><span class="section-label__dot" aria-hidden="true"></span>Live predictions</div>
+    <div class="pred-list">
+
+      <!-- YES/NO -->
+      <div class="pred-card" data-pid="1">
+        <div class="pred-header"><span class="pred-tag tag-night">Night event</span><span class="pred-closes">Closes at next night</span></div>
+        <p class="pred-q">Will a Blood Moon appear tonight?</p>
+        <div class="pred-opts">
+          <button class="pred-opt" data-prob="0.18" onclick="vote(this)"><span>Yes</span><span class="pred-pct">18%</span></button>
+          <button class="pred-opt" data-prob="0.82" onclick="vote(this)"><span>No</span><span class="pred-pct">82%</span></button>
+        </div>
+        <div class="bet-row">
+          <span class="bet-row__label">Wager</span>
+          <div class="bet-input-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c0-5 0-8 0-8M12 13c-1.4-2.8-4.2-3.8-6.5-3.8C5.5 12.5 7.8 15 12 15zM12 11c1.1-2.8 3.7-4.2 6.5-4.2C18.5 10.3 16 13.2 12 13z"/></svg>
+            <input class="bet-input" type="number" min="10" max="9999" placeholder="50" oninput="updateWin(this)">
+          </div>
+          <div class="bet-presets">
+            <button class="bet-preset" onclick="setPreset(this,50)">50</button>
+            <button class="bet-preset" onclick="setPreset(this,100)">100</button>
+            <button class="bet-preset" onclick="setPreset(this,250)">250</button>
+          </div>
+        </div>
+        <div class="pred-foot">
+          <span class="pred-voters"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg> 5,210</span>
+          <span class="pred-win"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c0-5 0-8 0-8M12 13c-1.4-2.8-4.2-3.8-6.5-3.8C5.5 12.5 7.8 15 12 15zM12 11c1.1-2.8 3.7-4.2 6.5-4.2C18.5 10.3 16 13.2 12 13z"/></svg><span class="win-display">Pick an option</span></span>
+        </div>
+        <button class="pred-confirm-btn" hidden onclick="placeBet(this)">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14" aria-hidden="true"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+          Confirm bet
+        </button>
+      </div>
+
+      <!-- MULTI-CHOICE -->
+      <div class="pred-card" data-pid="2">
+        <div class="pred-header"><span class="pred-tag tag-drop">New drop</span><span class="pred-closes">Closes in 1d 6h</span></div>
+        <p class="pred-q">What rarity will the next limited pet be?</p>
+        <div class="pred-opts" style="grid-template-columns:1fr 1fr">
+          <button class="pred-opt" data-prob="0.41" onclick="vote(this)"><span>Legendary</span><span class="pred-pct">41%</span></button>
+          <button class="pred-opt" data-prob="0.35" onclick="vote(this)"><span>Divine</span><span class="pred-pct">35%</span></button>
+          <button class="pred-opt" data-prob="0.14" onclick="vote(this)"><span>Mythic</span><span class="pred-pct">14%</span></button>
+          <button class="pred-opt" data-prob="0.10" onclick="vote(this)"><span>Rainbow</span><span class="pred-pct">10%</span></button>
+        </div>
+        <div class="bet-row">
+          <span class="bet-row__label">Wager</span>
+          <div class="bet-input-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c0-5 0-8 0-8M12 13c-1.4-2.8-4.2-3.8-6.5-3.8C5.5 12.5 7.8 15 12 15zM12 11c1.1-2.8 3.7-4.2 6.5-4.2C18.5 10.3 16 13.2 12 13z"/></svg>
+            <input class="bet-input" type="number" min="10" max="9999" placeholder="50" oninput="updateWin(this)">
+          </div>
+          <div class="bet-presets">
+            <button class="bet-preset" onclick="setPreset(this,50)">50</button>
+            <button class="bet-preset" onclick="setPreset(this,100)">100</button>
+            <button class="bet-preset" onclick="setPreset(this,250)">250</button>
+          </div>
+        </div>
+        <div class="pred-foot">
+          <span class="pred-voters"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg> 7,120</span>
+          <span class="pred-win"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c0-5 0-8 0-8M12 13c-1.4-2.8-4.2-3.8-6.5-3.8C5.5 12.5 7.8 15 12 15zM12 11c1.1-2.8 3.7-4.2 6.5-4.2C18.5 10.3 16 13.2 12 13z"/></svg><span class="win-display">Pick an option</span></span>
+        </div>
+        <button class="pred-confirm-btn" hidden onclick="placeBet(this)">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14" aria-hidden="true"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+          Confirm bet
+        </button>
+      </div>
+
+      <!-- YES/NO locked -->
+      <div class="pred-card pred-card--locked" data-pid="3">
+        <div class="pred-header"><span class="pred-tag tag-event">Seed shop</span><span class="pred-closes">Next 10 restocks</span></div>
+        <p class="pred-q">Will Dragon's Breath appear in the next 10 restocks?</p>
+        <div class="pred-opts">
+          <button class="pred-opt" data-prob="0.12"><span>Yes</span><span class="pred-pct">12%</span></button>
+          <button class="pred-opt" data-prob="0.88"><span>No</span><span class="pred-pct">88%</span></button>
+        </div>
+        <div class="bet-row">
+          <span class="bet-row__label">Wager</span>
+          <div class="bet-input-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c0-5 0-8 0-8M12 13c-1.4-2.8-4.2-3.8-6.5-3.8C5.5 12.5 7.8 15 12 15zM12 11c1.1-2.8 3.7-4.2 6.5-4.2C18.5 10.3 16 13.2 12 13z"/></svg>
+            <input class="bet-input" type="number" placeholder="50">
+          </div>
+          <div class="bet-presets"><button class="bet-preset">50</button><button class="bet-preset">100</button></div>
+        </div>
+        <div class="pred-foot">
+          <span class="pred-voters"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg> 3,841</span>
+          <span class="pred-win"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c0-5 0-8 0-8M12 13c-1.4-2.8-4.2-3.8-6.5-3.8C5.5 12.5 7.8 15 12 15zM12 11c1.1-2.8 3.7-4.2 6.5-4.2C18.5 10.3 16 13.2 12 13z"/></svg><span class="win-display">Pick an option</span></span>
+        </div>
+        <button class="lock-gate" onclick="openModal('missions-modal');loadOffers()">
+          <svg class="lock-gate__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+          <span class="lock-gate__text">Complete a mission to unlock</span>
+        </button>
+      </div>
+
+      <!-- MULTI-CHOICE locked -->
+      <div class="pred-card pred-card--locked" data-pid="4">
+        <div class="pred-header"><span class="pred-tag tag-update">Update</span><span class="pred-closes">Closes in 3d</span></div>
+        <p class="pred-q">What weather event will happen most this week?</p>
+        <div class="pred-opts" style="grid-template-columns:1fr 1fr">
+          <button class="pred-opt" data-prob="0.38"><span>Rain</span><span class="pred-pct">38%</span></button>
+          <button class="pred-opt" data-prob="0.29"><span>Wind</span><span class="pred-pct">29%</span></button>
+          <button class="pred-opt" data-prob="0.21"><span>Lightning</span><span class="pred-pct">21%</span></button>
+          <button class="pred-opt" data-prob="0.12"><span>Aurora</span><span class="pred-pct">12%</span></button>
+        </div>
+        <div class="bet-row">
+          <span class="bet-row__label">Wager</span>
+          <div class="bet-input-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c0-5 0-8 0-8M12 13c-1.4-2.8-4.2-3.8-6.5-3.8C5.5 12.5 7.8 15 12 15zM12 11c1.1-2.8 3.7-4.2 6.5-4.2C18.5 10.3 16 13.2 12 13z"/></svg>
+            <input class="bet-input" type="number" placeholder="50">
+          </div>
+          <div class="bet-presets"><button class="bet-preset">50</button><button class="bet-preset">100</button></div>
+        </div>
+        <div class="pred-foot">
+          <span class="pred-voters"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg> 2,904</span>
+          <span class="pred-win"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c0-5 0-8 0-8M12 13c-1.4-2.8-4.2-3.8-6.5-3.8C5.5 12.5 7.8 15 12 15zM12 11c1.1-2.8 3.7-4.2 6.5-4.2C18.5 10.3 16 13.2 12 13z"/></svg><span class="win-display">Pick an option</span></span>
+        </div>
+        <button class="lock-gate" onclick="openModal('missions-modal');loadOffers()">
+          <svg class="lock-gate__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+          <span class="lock-gate__text">Complete a mission to unlock</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- REDEEM SHOP -->
+  <div class="card" id="redeem-section" hidden>
+    <div class="section-label"><span class="section-label__dot" style="background:var(--gold)" aria-hidden="true"></span>Redeem Seeds</div>
+    <p style="font-size:.84rem;font-weight:700;color:var(--text-1);margin-bottom:12px;line-height:1.55">Spend your Seeds on real GAG2 items — delivered to your in-game mailbox within 24 hours.</p>
+    <div class="redeem-grid" id="redeem-grid"></div>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div class="card">
+    <div class="section-label"><span class="section-label__dot" aria-hidden="true"></span>Top predictors</div>
+    <div class="lb-list">
+      <div class="lb-row"><span class="lb-rank lb-rank--1">1</span><div class="lb-avatar" style="background:#67c23f">GW</div><span class="lb-name">GardenWizard</span><span class="lb-acc">94% correct</span><span class="lb-score">2,840</span></div>
+      <div class="lb-row"><span class="lb-rank lb-rank--2">2</span><div class="lb-avatar" style="background:#f6c518;color:#25331b">CR</div><span class="lb-name">CropRunner</span><span class="lb-acc">89% correct</span><span class="lb-score">2,310</span></div>
+      <div class="lb-row"><span class="lb-rank lb-rank--3">3</span><div class="lb-avatar" style="background:#25a8e6">SL</div><span class="lb-name">SeedLord99</span><span class="lb-acc">87% correct</span><span class="lb-score">1,990</span></div>
+      <div class="lb-row"><span class="lb-rank">4</span><div class="lb-avatar" style="background:#9a55f0">BH</div><span class="lb-name">BloomHunter</span><span class="lb-acc">85% correct</span><span class="lb-score">1,744</span></div>
+      <div class="lb-row"><span class="lb-rank">5</span><div class="lb-avatar" style="background:#c49a68">MG</div><span class="lb-name">MutantGrower</span><span class="lb-acc">83% correct</span><span class="lb-score">1,601</span></div>
+    </div>
+  </div>
+
+  <!-- EXPLORE -->
+  <div class="card">
+    <div class="section-label"><span class="section-label__dot" aria-hidden="true"></span>Explore</div>
+    <nav class="explore-grid">
+      <a class="explore-link" href="#preds-section" onclick="scrollToSection(event,'preds-section')"><svg viewBox="0 0 24 24" fill="var(--green)" aria-hidden="true"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg><span>Predictions</span></a>
+      <a class="explore-link" href="#" onclick="event.preventDefault();showToast('Pets page coming soon!')"><svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span>Rarest Pets</span></a>
+      <a class="explore-link" href="#tracker-dropdown" onclick="scrollToSection(event,'tracker-dropdown');if(!document.getElementById('tracker-dropdown').classList.contains('is-open'))toggleTracker()"><svg viewBox="0 0 24 24" fill="var(--green)" aria-hidden="true"><path d="M12 21c0-5 0-8 0-8M12 13c-1.4-2.8-4.2-3.8-6.5-3.8C5.5 12.5 7.8 15 12 15zM12 11c1.1-2.8 3.7-4.2 6.5-4.2C18.5 10.3 16 13.2 12 13z"/></svg><span>Seed Timer</span></a>
+      <a class="explore-link" href="#redeem-section" onclick="scrollToSection(event,'redeem-section')"><svg viewBox="0 0 24 24" fill="var(--green)" aria-hidden="true"><path d="M20 12V22H4V12M22 7H2v5h20V7zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg><span>Redeem</span></a>
+      <a class="explore-link" href="#" onclick="event.preventDefault();showToast('Leaderboard page coming soon!')"><svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Leaderboard</span></a>
+      <a class="explore-link" href="#" onclick="event.preventDefault();showToast('Wiki page coming soon!')"><svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>Wiki</span></a>
+    </nav>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <nav class="site-footer__nav">
+    <a href="#preds-section" onclick="scrollToSection(event,'preds-section')">Predictions</a><a href="#" onclick="event.preventDefault();showToast('Coming soon!')">Pets</a><a href="#tracker-dropdown" onclick="scrollToSection(event,'tracker-dropdown')">Seeds</a><a href="#" onclick="event.preventDefault();showToast('Coming soon!')">Codes</a><a href="#" onclick="event.preventDefault();showToast('Coming soon!')">Leaderboard</a><a href="#redeem-section" onclick="scrollToSection(event,'redeem-section')">Redeem</a><a href="#" onclick="event.preventDefault();showToast('Coming soon!')">Wiki</a><a href="#" onclick="event.preventDefault();showToast('Coming soon!')">About</a><a href="#" onclick="event.preventDefault();showToast('Coming soon!')">Privacy</a><a href="#" onclick="event.preventDefault();showToast('Coming soon!')">Terms</a>
+  </nav>
+  <p class="site-footer__fine">growify.gg — fan-made GAG2 prediction market. Not affiliated with Roblox Corporation.</p>
+</footer>
+
+<script>
+/* ── STATE ── */
+var S={loggedIn:false,username:'',userId:null,avatarUrl:'',seeds:0,offersLoaded:false,missionsCompleted:0,unlockedPreds:false,mutedUsers:[],customPreds:[],seedLog:[]};
+try{var sv=JSON.parse(localStorage.getItem('growify_v3')||'null');if(sv&&sv.username)S=Object.assign(S,sv);}catch(e){}
+function save(){try{localStorage.setItem('growify_v3',JSON.stringify({loggedIn:S.loggedIn,username:S.username,userId:S.userId,avatarUrl:S.avatarUrl,seeds:S.seeds,missionsCompleted:S.missionsCompleted||0,unlockedPreds:S.unlockedPreds||false,mutedUsers:S.mutedUsers||[],customPreds:S.customPreds||[],seedLog:S.seedLog||[]}));}catch(e){}}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+/* ── API HELPERS ── */
+// When served from server.js, use local proxy routes
+// When opened as file://, try direct (will likely fail)
+var API_BASE = (window.location.protocol === 'file:') ? '' : '';
+
+async function apiFetch(url, opts) {
+  var r = await fetch(url, opts);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r;
+}
+
+/* ── TOAST ── */
+var _tt;
+function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('is-show');clearTimeout(_tt);_tt=setTimeout(function(){t.classList.remove('is-show');},2800);}
+
+/* ── MODAL ── */
+function openModal(id){document.getElementById(id).removeAttribute('hidden');}
+function closeModal(id){
+  document.getElementById(id).setAttribute('hidden','');
+  if(id==='login-modal'){
+    document.getElementById('login-step-1').removeAttribute('hidden');
+    document.getElementById('login-step-2').setAttribute('hidden','');
+    clearInterval(_verifyCooldownTimer);
+  }
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){['login-modal','missions-modal','buy-modal','admin-modal'].forEach(closeModal);}});
+
+/* ── TIMERS ── */
+function tickRestock(){var rem=300000-(Date.now()%300000);var m=Math.floor(rem/60000);var s=Math.floor((rem%60000)/1000);document.getElementById('restock-time').textContent=m+':'+(s<10?'0':'')+s;}
+tickRestock();setInterval(tickRestock,1000);
+
+var CYCLE=600000,DAY_MS=450000,DUSK_MS=30000;
+function tickDN(){
+  var pos=Date.now()%CYCLE;
+  var label,rem,isNight,fill,nextLabel;
+  if(pos<DAY_MS){label='Day';rem=DAY_MS-pos;isNight=false;fill=(pos/DAY_MS)*100;nextLabel='Night in';}
+  else if(pos<DAY_MS+DUSK_MS){label='Dusk';rem=DAY_MS+DUSK_MS-pos;isNight=false;fill=100;nextLabel='Night in';}
+  else{label='Night';rem=CYCLE-pos;isNight=true;fill=((pos-DAY_MS-DUSK_MS)/120000)*100;nextLabel='Day in';}
+  var m=Math.floor(rem/60000);var s=Math.floor((rem%60000)/1000);
+  document.getElementById('dn-label').textContent=label;
+  var te=document.getElementById('dn-time');te.textContent=m+':'+(s<10?'0':'')+s;te.className='dn-phase__time'+(isNight?' night':'');
+  document.getElementById('dn-next-label').textContent=nextLabel;
+  var nextRem=isNight?rem:(pos<DAY_MS?(DAY_MS+DUSK_MS-pos):DUSK_MS-(pos-DAY_MS));
+  var nm=Math.floor(nextRem/60000);var ns=Math.floor((nextRem%60000)/1000);
+  document.getElementById('dn-next-time').textContent=nm+':'+(ns<10?'0':'')+ns;
+  var fill2=document.getElementById('dn-fill');fill2.style.width=Math.min(100,Math.max(0,fill))+'%';fill2.className='dn-fill'+(isNight?' night':'');
+  var icon=document.getElementById('dn-icon');
+  if(isNight){icon.setAttribute('fill','#8899ff');icon.innerHTML='<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="#8899ff"/>';}
+  else{icon.setAttribute('fill','var(--gold)');icon.innerHTML='<circle cx="12" cy="12" r="4" fill="var(--gold)"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"/>';}
+}
+tickDN();setInterval(tickDN,1000);
+
+/* ── TRACKER DROPDOWN ── */
+function toggleTracker(){
+  var d=document.getElementById('tracker-dropdown');
+  var t=document.getElementById('tracker-toggle');
+  var open=d.classList.toggle('is-open');
+  t.setAttribute('aria-expanded',open);
+  if(open)fetchStock();
+}
+function switchTab(btn,tab){
+  document.querySelectorAll('.tracker-tab').forEach(function(b){b.classList.remove('is-active');});
+  btn.classList.add('is-active');
+  ['seed','gear','daynight'].forEach(function(t){document.getElementById('tab-'+t).hidden=(t!==tab);});
+}
+
+/* ── RARITY HELPERS ── */
+var RARITY_MAP={'common':'rarity-common','uncommon':'rarity-uncommon','rare':'rarity-rare','epic':'rarity-epic','legendary':'rarity-legendary','mythic':'rarity-mythic','divine':'rarity-super','super':'rarity-super'};
+function rarityClass(name){if(!name)return'rarity-common';return RARITY_MAP[name.toLowerCase()]||'rarity-common';}
+var ITEM_IMGS={
+  'carrot':'https://static.wikia.nocookie.net/grow-a-garden/images/thumb/f/f0/Carrot.png/120px-Carrot.png',
+  'strawberry':'https://static.wikia.nocookie.net/grow-a-garden/images/thumb/1/15/Strawberry.png/120px-Strawberry.png',
+  'blueberry':'https://static.wikia.nocookie.net/grow-a-garden/images/thumb/2/27/Blueberry.png/120px-Blueberry.png',
+  'tomato':'https://static.wikia.nocookie.net/grow-a-garden/images/thumb/e/ec/Tomato.png/120px-Tomato.png',
+  'corn':'https://static.wikia.nocookie.net/grow-a-garden/images/thumb/1/16/Corn.png/120px-Corn.png',
+  'bamboo':'https://static.wikia.nocookie.net/grow-a-garden/images/thumb/7/75/Bamboo.png/120px-Bamboo.png',
+  'mushroom':'https://static.wikia.nocookie.net/grow-a-garden/images/thumb/8/84/Mushroom.png/120px-Mushroom.png',
+  'cactus':'https://static.wikia.nocookie.net/grow-a-garden/images/thumb/b/b2/Cactus.png/120px-Cactus.png',
+};
+function getItemImg(name){var key=(name||'').toLowerCase().replace(/[^a-z]/g,'');return ITEM_IMGS[key]||null;}
+function stockItemHtml(item){
+  var img=getItemImg(item.name);
+  var imgEl=img?'<img class="stock-item__img" src="'+esc(img)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'<div class="stock-item__img" style="display:flex;align-items:center;justify-content:center"><div class="stock-rarity-dot '+rarityClass(item.rarity||'common')+'"></div></div>';
+  return'<div class="stock-item">'+imgEl+'<div class="stock-item__info"><div class="stock-item__name">'+esc(item.name)+'</div>'+(item.quantity?'<div class="stock-item__qty">Qty: '+item.quantity+'</div>':'')+'</div></div>';
+}
+
+/* ── STOCK FETCH (server proxy + WebSocket fallback) ── */
+var stockFetched=false;
+var _stockData=null;
+var _stockWs=null;
+
+function renderStockData(json){
+  var data=json.data;
+  var updated=json.updated_at?'Updated: '+new Date(json.updated_at).toLocaleTimeString():'';
+  var seeds=(data.seed&&data.seed.items)||[];
+  document.getElementById('seed-stock').innerHTML=seeds.length?seeds.map(stockItemHtml).join(''):'<div class="stock-empty">No data yet — check back after next restock.</div>';
+  document.getElementById('seed-updated').textContent=updated;
+  var gear=(data.gear&&data.gear.items)||[];
+  document.getElementById('gear-stock').innerHTML=gear.length?gear.map(stockItemHtml).join(''):'<div class="stock-empty">No data yet.</div>';
+  document.getElementById('gear-updated').textContent=updated;
+  document.getElementById('tracker-updated').textContent=updated?'Updated '+new Date(json.updated_at).toLocaleTimeString():'Live';
+}
+
+async function fetchStockFromServer(){
+  try{
+    var r=await fetch('/api/stock');
+    if(!r.ok)throw new Error('server error');
+    var json=await r.json();
+    if(json.status==='success'){
+      stockFetched=true;_stockData=json;
+      renderStockData(json);
+      return true;
+    }
+  }catch(e){console.log('Server stock fetch failed:',e.message);}
+  return false;
+}
+
+function connectStockWs(){
+  if(_stockWs&&(_stockWs.readyState===0||_stockWs.readyState===1))return;
+  try{
+    _stockWs=new WebSocket('wss://gagstock.gleeze.com');
+    _stockWs.onmessage=function(ev){
+      try{
+        var json=JSON.parse(ev.data);
+        if(json.status==='success'||json.data){
+          _stockData=json;stockFetched=true;
+          renderStockData(json);
+        }
+      }catch(e){}
+    };
+    _stockWs.onerror=function(){console.log('Stock WS error');};
+    _stockWs.onclose=function(){setTimeout(connectStockWs,30000);};
+  }catch(e){}
+}
+
+async function fetchStock(){
+  if(stockFetched&&_stockData){renderStockData(_stockData);return;}
+  // Try server API first (handles CORS server-side)
+  var ok=await fetchStockFromServer();
+  if(!ok){
+    // Fallback to WebSocket (bypasses CORS)
+    connectStockWs();
+    // If still no data after 5s, show error
+    setTimeout(function(){
+      if(!stockFetched){
+        var err='<div class="stock-empty">Could not load stock. Make sure server.js is running (npm start).</div>';
+        document.getElementById('seed-stock').innerHTML=err;
+        document.getElementById('gear-stock').innerHTML=err;
+        document.getElementById('tracker-updated').textContent='Offline';
+      }
+    },5000);
+  }
+}
+setInterval(function(){
+  if(document.getElementById('tracker-dropdown').classList.contains('is-open')){
+    stockFetched=false;fetchStockFromServer();
+  }
+},300000);
+
+/* ── VOTING & BETTING ── */
+function calcPayout(bet,prob){if(!prob||prob<=0)return 0;return Math.round((bet/prob)*0.95);}
+function getSelectedProb(card){var sel=card.querySelector('.pred-opt.is-sel');if(!sel)return null;return parseFloat(sel.dataset.prob)||null;}
+function vote(btn){
+  if(!S.loggedIn){openModal('login-modal');return;}
+  var card=btn.closest('.pred-card');
+  card.querySelectorAll('.pred-opt').forEach(function(o){o.classList.remove('is-sel');});
+  btn.classList.add('is-sel');
+  var inp=card.querySelector('.bet-input');
+  updateWin(inp);
+  tryShowConfirm(card);
+}
+function updateWin(inp){
+  var card=inp.closest('.pred-card');
+  var display=card.querySelector('.win-display');
+  if(!display)return;
+  var prob=getSelectedProb(card);
+  var val=parseInt(inp.value)||0;
+  if(val>0&&prob){var payout=calcPayout(val,prob);display.textContent='Win '+payout+' Seeds (+'+(payout-val)+' profit)';}
+  else if(prob&&!val){display.textContent=(1/prob*0.95).toFixed(2)+'× payout if correct';}
+  else{display.textContent='Pick an option';}
+  tryShowConfirm(card);
+}
+function tryShowConfirm(card){
+  var prob=getSelectedProb(card);
+  var val=parseInt((card.querySelector('.bet-input')||{}).value)||0;
+  var btn=card.querySelector('.pred-confirm-btn');
+  if(!btn)return;
+  if(prob&&val>=10){
+    btn.removeAttribute('hidden');
+    var sel=card.querySelector('.pred-opt.is-sel span');
+    var optName=sel?sel.textContent:'';
+    btn.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg> Confirm: '+val+' Seeds on "'+optName+'" → win '+calcPayout(val,prob);
+  }else{btn.setAttribute('hidden','');}
+}
+function setPreset(btn,amount){var inp=btn.closest('.bet-row').querySelector('.bet-input');inp.value=amount;updateWin(inp);}
+function placeBet(confirmBtn){
+  if(!S.loggedIn){openModal('login-modal');return;}
+  var card=confirmBtn.closest('.pred-card');
+  var inp=card.querySelector('.bet-input');
+  var val=parseInt(inp.value)||0;
+  var sel=card.querySelector('.pred-opt.is-sel');
+  var prob=getSelectedProb(card);
+  if(!sel||!prob){showToast('Pick an option first');return;}
+  if(val<10){showToast('Minimum wager is 10 Seeds');return;}
+  if(val>S.seeds){showToast('Not enough Seeds!');return;}
+  var payout=calcPayout(val,prob);
+  var optName=sel.querySelector('span').textContent;
+  S.seeds-=val;save();updateSeeds();
+  showToast('Bet placed! '+val+' Seeds on "'+optName+'" · potential win: '+payout);
+  inp.value='';card.querySelector('.win-display').textContent='Pick an option';
+  confirmBtn.setAttribute('hidden','');sel.classList.remove('is-sel');
+}
+
+/* ── ROBLOX LOOKUP (via server proxy) ── */
+var _lt,_lastLookup='';
+function onUsernameInput(){
+  var val=(document.getElementById('username-input').value||'').trim();
+  document.getElementById('user-preview-wrap').setAttribute('hidden','');
+  var btn=document.getElementById('login-btn');btn.disabled=true;
+  clearTimeout(_lt);
+  if(val.length<3){btn.style.opacity='.45';return;}
+  _lt=setTimeout(function(){lookupRoblox(val);},600);
+}
+async function lookupRoblox(username){
+  if(username===_lastLookup)return;_lastLookup=username;
+  var wrap=document.getElementById('user-preview-wrap');
+  wrap.innerHTML='<div class="user-preview"><div class="user-preview__avatar-ph"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div><div class="user-preview__info"><div class="user-preview__name" style="color:var(--text-2)">Looking up '+esc(username)+'…</div></div></div>';
+  wrap.removeAttribute('hidden');
+  try{
+    var r=await fetch('/api/roblox-user?username='+encodeURIComponent(username));
+    if(r.status===404){showPreviewErr(wrap,'Username not found. Check the spelling and try again.');return;}
+    if(!r.ok)throw new Error('API error '+r.status);
+    var user=await r.json();
+    var uid=user.id;var displayName=user.displayName||user.name;
+    var avatarUrl=user.avatarUrl||'';
+    var isNew=!S.userId;
+    var imgHtml=avatarUrl?'<img class="user-preview__avatar" src="'+esc(avatarUrl)+'" alt="">':'<div class="user-preview__avatar-ph"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>';
+    wrap.innerHTML='<div class="user-preview">'+imgHtml+'<div class="user-preview__info"><div class="user-preview__name">'+esc(displayName)+'</div><div class="user-preview__id">User ID: '+uid+'</div>'+(isNew?'<div class="user-preview__bonus"><svg viewBox="0 0 24 24"><path d="M12 21c0-5 0-8 0-8M12 13c-1.4-2.8-4.2-3.8-6.5-3.8C5.5 12.5 7.8 15 12 15zM12 11c1.1-2.8 3.7-4.2 6.5-4.2C18.5 10.3 16 13.2 12 13z"/></svg>+50 Seeds signup bonus</div>':'')+'</div></div>';
+    wrap.dataset.uid=uid;wrap.dataset.displayName=displayName;wrap.dataset.avatarUrl=avatarUrl;
+    var btn=document.getElementById('login-btn');btn.disabled=false;btn.style.opacity='1';
+  }catch(e){console.error('Roblox lookup failed:',e);showPreviewErr(wrap,'Could not look up username. Make sure server.js is running (npm start).');}
+}
+function showPreviewErr(wrap,msg){
+  wrap.innerHTML='<div class="user-preview user-preview--error"><div class="user-preview__avatar-ph"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg></div><div class="user-preview__info"><div class="user-preview__name">'+esc(msg)+'</div></div></div>';
+  wrap.removeAttribute('hidden');
+  document.getElementById('login-btn').disabled=true;document.getElementById('login-btn').style.opacity='.45';
+}
+function doLogin(){
+  var wrap=document.getElementById('user-preview-wrap');
+  if(!wrap.dataset.uid)return;
+  var isNew=!S.userId;
+  S.loggedIn=true;S.username=wrap.dataset.displayName;S.userId=wrap.dataset.uid;S.avatarUrl=wrap.dataset.avatarUrl||'';
+  if(isNew)S.seeds+=50;
+  save();closeModal('login-modal');applyLoggedIn();loadOffers();
+  document.getElementById('login-step-1').removeAttribute('hidden');
+  document.getElementById('login-step-2').setAttribute('hidden','');
+  if(isNew)showToast('Welcome '+S.username+'! You got 50 free Seeds.');
+}
+
+/* ── VERIFICATION FLOW ── */
+var _verifyCode='';
+var _verifyCooldown=0;
+var _verifyCooldownTimer=null;
+function genCode(){var chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';var c='GROWIFY-';for(var i=0;i<6;i++)c+=chars.charAt(Math.floor(Math.random()*chars.length));return c;}
+function goToVerify(){
+  var wrap=document.getElementById('user-preview-wrap');
+  if(!wrap.dataset.uid)return;
+  _verifyCode=genCode();
+  document.getElementById('verify-code').textContent=_verifyCode;
+  var avatarUrl=wrap.dataset.avatarUrl||'';var displayName=wrap.dataset.displayName||'';
+  var imgHtml=avatarUrl?'<img class="verify-user__avatar" src="'+esc(avatarUrl)+'" alt="">':'<div class="verify-user__avatar" style="background:var(--surface-line);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="20" height="20" fill="var(--text-2)"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>';
+  document.getElementById('verify-user-info').innerHTML=imgHtml+'<div><div class="verify-user__name">'+esc(displayName)+'</div><div class="verify-user__id">@'+esc(displayName)+'</div></div>';
+  document.getElementById('verify-error').setAttribute('hidden','');
+  document.getElementById('verify-error').innerHTML='';
+  document.getElementById('copy-label').textContent='Copy';
+  document.getElementById('login-step-1').setAttribute('hidden','');
+  document.getElementById('login-step-2').removeAttribute('hidden');
+  var vb=document.getElementById('verify-btn');vb.disabled=false;
+  vb.innerHTML='<svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-2.382A10 10 0 1 1 16.382 3.382" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Verify &amp; Log In';
+  startCodeCooldown();
+}
+function backToStep1(){document.getElementById('login-step-2').setAttribute('hidden','');document.getElementById('login-step-1').removeAttribute('hidden');clearInterval(_verifyCooldownTimer);}
+function copyVerifyCode(){
+  navigator.clipboard.writeText(_verifyCode).then(function(){document.getElementById('copy-label').textContent='Copied!';setTimeout(function(){document.getElementById('copy-label').textContent='Copy';},2000);}).catch(function(){
+    var el=document.getElementById('verify-code');var range=document.createRange();range.selectNodeContents(el);var sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);document.getElementById('copy-label').textContent='Selected!';
+  });
+}
+function startCodeCooldown(){
+  _verifyCooldown=15;var btn=document.getElementById('newcode-btn');btn.disabled=true;btn.style.opacity='.45';
+  document.getElementById('newcode-label').textContent='Get a new code ('+_verifyCooldown+'s)';
+  clearInterval(_verifyCooldownTimer);
+  _verifyCooldownTimer=setInterval(function(){
+    _verifyCooldown--;
+    if(_verifyCooldown<=0){clearInterval(_verifyCooldownTimer);btn.disabled=false;btn.style.opacity='1';document.getElementById('newcode-label').textContent='Get a new code';}
+    else{document.getElementById('newcode-label').textContent='Get a new code ('+_verifyCooldown+'s)';}
+  },1000);
+}
+function genNewCode(){if(_verifyCooldown>0)return;_verifyCode=genCode();document.getElementById('verify-code').textContent=_verifyCode;document.getElementById('copy-label').textContent='Copy';document.getElementById('verify-error').setAttribute('hidden','');startCodeCooldown();}
+
+async function doVerify(){
+  var wrap=document.getElementById('user-preview-wrap');
+  var uid=wrap.dataset.uid;if(!uid)return;
+  var vb=document.getElementById('verify-btn');var errEl=document.getElementById('verify-error');
+  vb.disabled=true;vb.innerHTML='<div class="verify-spinner"></div> Checking your profile…';errEl.setAttribute('hidden','');
+  try{
+    var r=await fetch('/api/roblox-profile?userId='+uid);
+    if(!r.ok)throw new Error('API error');
+    var data=await r.json();
+    var desc=(data.description||'').toUpperCase();
+    if(desc.indexOf(_verifyCode)!==-1){doLogin();showToast('Verified! Welcome '+wrap.dataset.displayName+'!');return;}
+    errEl.innerHTML='<div class="verify-error">Code not found in your profile About. Make sure you saved it — then try again.</div>';
+    errEl.removeAttribute('hidden');
+  }catch(e){
+    errEl.innerHTML='<div class="verify-error">Could not reach Roblox — this may be a CORS issue. Try a desktop browser or check your connection.</div>';
+    errEl.removeAttribute('hidden');
+  }
+  vb.disabled=false;vb.innerHTML='<svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-2.382A10 10 0 1 1 16.382 3.382" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Verify &amp; Log In';
+}
+
+/* ── APPLY LOGGED IN ── */
+function applyLoggedIn(){
+  if(!S.loggedIn)return;
+  document.getElementById('topbar-signin').setAttribute('hidden','');
+  document.getElementById('user-pill').removeAttribute('hidden');
+  document.getElementById('balance-section').removeAttribute('hidden');
+  document.getElementById('redeem-section').removeAttribute('hidden');
+  document.getElementById('nav-links').style.display='flex';
+  if(S.avatarUrl){document.getElementById('pill-avatar').src=S.avatarUrl;}
+  else{document.getElementById('pill-avatar').style.display='none';}
+  document.getElementById('pill-name').textContent=S.username;
+  updateSeeds();
+  var cta=document.getElementById('hero-cta');
+  cta.onclick=function(){document.getElementById('preds-section').scrollIntoView({behavior:'smooth'});};
+  cta.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" width="15" height="15"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg> Make a prediction';
+  // Show admin button for abanarblx
+  if(S.username.toLowerCase()==='abanarblx'){document.getElementById('admin-btn').removeAttribute('hidden');}
+  // Render custom predictions
+  renderCustomPreds();
+  checkUnlockedPredictions();
+  checkPendingSeeds();
+}
+function updateSeeds(){
+  document.getElementById('topbar-seed-count').textContent=S.seeds.toLocaleString();
+  var bn=document.getElementById('balance-num');if(bn)bn.textContent=S.seeds.toLocaleString();
+}
+function scrollToSection(e,id){
+  e.preventDefault();
+  var el=document.getElementById(id);if(!el)return;
+  var y=el.getBoundingClientRect().top+window.scrollY-72;
+  window.scrollTo({top:y,behavior:'smooth'});
+}
+
+/* ── SEARCH ── */
+var SEARCH_ITEMS=[
+  {label:'Blood Moon prediction',section:'preds-section',keywords:'blood moon night prediction'},
+  {label:'Next limited pet rarity',section:'preds-section',keywords:'pet rarity legendary divine mythic prediction'},
+  {label:'Dragon\'s Breath restock',section:'preds-section',keywords:'dragons breath seed shop restock prediction'},
+  {label:'Weather event prediction',section:'preds-section',keywords:'weather rain wind lightning aurora prediction'},
+  {label:'GAG2 Live Stock Tracker',section:'tracker-dropdown',keywords:'stock tracker seed shop gear shop live'},
+  {label:'Seed Shop stock',section:'tracker-dropdown',keywords:'seed shop stock items restock'},
+  {label:'Gear Shop stock',section:'tracker-dropdown',keywords:'gear shop stock items'},
+  {label:'Day & Night cycle',section:'tracker-dropdown',keywords:'day night cycle dusk moon'},
+  {label:'Redeem Shop',section:'redeem-section',keywords:'redeem shop seeds items buy spend'},
+  {label:'Leaderboard',section:'preds-section',keywords:'leaderboard top predictors rank'},
+  {label:'Missions / Earn Seeds',section:'missions-modal',keywords:'missions earn seeds offers offerwall'},
+];
+function doSearch(){
+  var val=(document.getElementById('search-input').value||'').trim().toLowerCase();
+  var dropdown=document.getElementById('search-dropdown');
+  if(!dropdown){
+    dropdown=document.createElement('div');dropdown.id='search-dropdown';
+    dropdown.style.cssText='position:absolute;top:100%;left:0;right:0;background:var(--surface);border:2px solid var(--surface-line);border-radius:0 0 var(--radius-s) var(--radius-s);box-shadow:0 8px 24px rgba(0,0,0,.15);z-index:90;max-height:240px;overflow-y:auto;display:none';
+    document.getElementById('search-input').parentNode.style.position='relative';
+    document.getElementById('search-input').parentNode.appendChild(dropdown);
+  }
+  if(val.length<2){dropdown.style.display='none';return;}
+  // Also search custom predictions
+  var allItems=SEARCH_ITEMS.slice();
+  (S.customPreds||[]).forEach(function(p){allItems.push({label:p.question,section:'preds-section',keywords:p.question.toLowerCase()+' '+p.tag.toLowerCase()});});
+  var results=allItems.filter(function(item){
+    return item.keywords.indexOf(val)!==-1||item.label.toLowerCase().indexOf(val)!==-1;
+  });
+  if(!results.length){dropdown.innerHTML='<div style="padding:12px;font-size:.82rem;color:var(--text-2);font-weight:700">No results for "'+esc(val)+'"</div>';dropdown.style.display='block';return;}
+  dropdown.innerHTML=results.map(function(r){
+    return'<div class="search-result" onclick="clickSearchResult(\''+r.section+'\')" style="padding:10px 14px;cursor:pointer;font-size:.84rem;font-weight:700;color:var(--text-0);border-bottom:1px solid var(--surface-line);transition:background .1s" onmouseover="this.style.background=\'var(--surface-2)\'" onmouseout="this.style.background=\'transparent\'">'+esc(r.label)+'</div>';
+  }).join('');
+  dropdown.style.display='block';
+}
+function clickSearchResult(section){
+  var dropdown=document.getElementById('search-dropdown');if(dropdown)dropdown.style.display='none';
+  document.getElementById('search-input').value='';
+  if(section==='missions-modal'){openModal('missions-modal');loadOffers();return;}
+  var el=document.getElementById(section);if(!el)return;
+  // If it's the tracker, open it
+  if(section==='tracker-dropdown'&&!el.classList.contains('is-open'))toggleTracker();
+  var y=el.getBoundingClientRect().top+window.scrollY-72;
+  window.scrollTo({top:y,behavior:'smooth'});
+}
+// Close search dropdown on click outside
+document.addEventListener('click',function(e){
+  var dd=document.getElementById('search-dropdown');
+  if(dd&&!e.target.closest('#search-input')&&!e.target.closest('#search-dropdown'))dd.style.display='none';
+});
+
+/* ── OFFERWALL WITH API TRACKING ── */
+var _offerSnapshot=[];
+var _completedOffers=[];
+try{_completedOffers=JSON.parse(localStorage.getItem('growify_completed_offers')||'[]');}catch(e){_completedOffers=[];}
+
+function renderOffers(offers,id){
+  var el=document.getElementById(id);if(!el)return;
+  if(!offers||!offers.length){el.innerHTML='<div class="mission-loading">No missions right now — check back soon.</div>';return;}
+  el.innerHTML=offers.slice(0,8).map(function(o){
+    var completed=_completedOffers.indexOf(o.name)!==-1;
+    var img=o.picture?'<img class="mission-img" src="'+esc(o.picture)+'" alt="" loading="lazy">':'<div class="mission-img-ph"><svg viewBox="0 0 24 24"><path d="M20 12V22H4V12M22 7H2v5h20V7zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></div>';
+    if(completed){
+      return'<div class="mission-row" style="opacity:.5;pointer-events:none">'+img
+        +'<div class="mission-info"><div class="mission-name">'+esc(o.name)+'</div><div class="mission-desc" style="color:var(--green);font-weight:900">✓ Completed</div></div>'
+        +'<div class="mission-payout" style="color:var(--green)">Done</div></div>';
+    }
+    var payout=parseFloat(o.payout)||0;
+    var seedReward=Math.max(10,Math.round(payout*100));
+    return'<a class="mission-row" href="'+esc(o.url)+'" target="_blank" rel="noopener noreferrer" onclick="trackMissionClick(\''+esc(o.name).replace(/'/g,"\\'")+'\','+seedReward+')">'+img
+      +'<div class="mission-info"><div class="mission-name">'+esc(o.name)+'</div>'+(o.description?'<div class="mission-desc">'+esc(o.description)+'</div>':'')+'</div>'
+      +'<div class="mission-payout"><svg viewBox="0 0 24 24"><path d="M12 21c0-5 0-8 0-8M12 13c-1.4-2.8-4.2-3.8-6.5-3.8C5.5 12.5 7.8 15 12 15zM12 11c1.1-2.8 3.7-4.2 6.5-4.2C18.5 10.3 16 13.2 12 13z"/></svg>'+seedReward+'</div></a>';
+  }).join('');
+}
+async function loadOffers(){
+  try{
+    var res=await fetch('https://rainawards.com/ow/6a4071117177bdcdc592e857?format=json');
+    var data=await res.json();var offers=data.offers||[];
+    _offerSnapshot=offers.map(function(o){return o.name;});
+    renderOffers(offers,'missions-modal-list');
+    S.offersLoaded=true;
+  }catch(e){
+    document.getElementById('missions-modal-list').innerHTML='<div class="mission-loading">Could not load missions.</div>';
+  }
+}
+
+/* ── OFFER COMPLETION DETECTION ── */
+var _clickedOffer=null;
+var _clickedOfferReward=0;
+var _missionClickTime=0;
+
+function trackMissionClick(offerName,reward){
+  _clickedOffer=offerName;
+  _clickedOfferReward=reward||30;
+  _missionClickTime=Date.now();
+}
+
+// Poll the offerwall API to detect completed offers
+var _offerPollTimer=null;
+function startOfferPolling(){
+  if(_offerPollTimer)return;
+  _offerPollTimer=setInterval(async function(){
+    if(!S.loggedIn||!_clickedOffer)return;
+    try{
+      var res=await fetch('https://rainawards.com/ow/6a4071117177bdcdc592e857?format=json');
+      var data=await res.json();var offers=data.offers||[];
+      var currentNames=offers.map(function(o){return o.name;});
+      // Check if the clicked offer disappeared from the list (= completed)
+      if(_clickedOffer&&_offerSnapshot.indexOf(_clickedOffer)!==-1&&currentNames.indexOf(_clickedOffer)===-1){
+        handleOfferCompletion(_clickedOffer,_clickedOfferReward);
+        _offerSnapshot=currentNames;
+        _clickedOffer=null;
+      }
+      // Also check if ANY previously-seen offer is now gone
+      var disappeared=_offerSnapshot.filter(function(name){return currentNames.indexOf(name)===-1&&_completedOffers.indexOf(name)===-1;});
+      disappeared.forEach(function(name){
+        handleOfferCompletion(name,30);
+      });
+      _offerSnapshot=currentNames;
+    }catch(e){}
+  },30000);
+}
+
+function handleOfferCompletion(offerName,reward){
+  if(_completedOffers.indexOf(offerName)!==-1)return;
+  _completedOffers.push(offerName);
+  try{localStorage.setItem('growify_completed_offers',JSON.stringify(_completedOffers));}catch(e){}
+  S.seeds+=reward;
+  S.missionsCompleted=(S.missionsCompleted||0)+1;
+  save();updateSeeds();buildRedeemGrid();
+  unlockPredictions();
+  showToast('Mission complete! +'+reward+' Seeds earned for "'+offerName+'"');
+  // Re-render offers to show completed state
+  loadOffers();
+}
+
+// Also detect via visibilitychange (when user returns from offer tab)
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState==='visible'&&_clickedOffer&&S.loggedIn){
+    var elapsed=Date.now()-_missionClickTime;
+    if(elapsed>10000){
+      // Re-poll immediately on return
+      (async function(){
+        try{
+          var res=await fetch('https://rainawards.com/ow/6a4071117177bdcdc592e857?format=json');
+          var data=await res.json();var offers=data.offers||[];
+          var currentNames=offers.map(function(o){return o.name;});
+          if(_clickedOffer&&currentNames.indexOf(_clickedOffer)===-1){
+            handleOfferCompletion(_clickedOffer,_clickedOfferReward);
+            _offerSnapshot=currentNames;
+            _clickedOffer=null;
+          }
+          renderOffers(offers,'missions-modal-list');
+        }catch(e){}
+      })();
+    }
+  }
+});
+
+function unlockPredictions(){
+  var locked=document.querySelectorAll('.pred-card--locked');
+  locked.forEach(function(card){
+    card.classList.remove('pred-card--locked');
+    var gate=card.querySelector('.lock-gate');if(gate)gate.remove();
+    card.querySelectorAll('.pred-opt').forEach(function(btn){btn.onclick=function(){vote(btn);};});
+    card.querySelectorAll('.bet-input').forEach(function(inp){inp.oninput=function(){updateWin(inp);};});
+    card.querySelectorAll('.bet-preset').forEach(function(btn,i){var amounts=[50,100,250];btn.onclick=function(){setPreset(btn,amounts[i]||50);};});
+    if(!card.querySelector('.pred-confirm-btn')){
+      var cfm=document.createElement('button');cfm.className='pred-confirm-btn';cfm.setAttribute('hidden','');
+      cfm.onclick=function(){placeBet(cfm);};
+      cfm.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg> Confirm bet';
+      card.appendChild(cfm);
+    }
+  });
+  S.unlockedPreds=true;save();
+}
+function checkUnlockedPredictions(){if(S.unlockedPreds)unlockPredictions();}
+
+/* ── REDEEM SHOP ── */
+var SHOP=[
+  {id:'carrot',name:'Carrot Seed',rarity:'common',cost:50,dot:'rarity-common',badge:'badge-common'},
+  {id:'bamboo',name:'Bamboo Seed',rarity:'rare',cost:300,dot:'rarity-rare',badge:'badge-rare'},
+  {id:'green_bean',name:'Green Bean Seed',rarity:'epic',cost:600,dot:'rarity-epic',badge:'badge-epic'},
+  {id:'dragon_fruit',name:'Dragon Fruit Seed',rarity:'legendary',cost:1200,dot:'rarity-legendary',badge:'badge-legendary'},
+  {id:'recall_wrench',name:'Recall Wrench',rarity:'legendary',cost:1500,dot:'rarity-legendary',badge:'badge-legendary'},
+  {id:'master_sprinkler',name:'Master Sprinkler',rarity:'epic',cost:900,dot:'rarity-epic',badge:'badge-epic'},
+  {id:'venus',name:'Venus Flytrap Seed',rarity:'mythic',cost:3500,dot:'rarity-mythic',badge:'badge-mythic'},
+  {id:'moon_bloom',name:'Moon Bloom Seed',rarity:'super',cost:8000,dot:'rarity-super',badge:'badge-super'},
+  {id:'dragons_breath',name:"Dragon's Breath Seed",rarity:'super',cost:14000,dot:'rarity-super',badge:'badge-super'},
+  {id:'poison_apple',name:'Poison Apple Seed',rarity:'mythic',cost:4500,dot:'rarity-mythic',badge:'badge-mythic'},
+];
+var _pendingBuy=null;
+function buildRedeemGrid(){
+  var el=document.getElementById('redeem-grid');if(!el)return;
+  el.innerHTML=SHOP.map(function(item){
+    var can=S.seeds>=item.cost;
+    var capName=item.rarity.charAt(0).toUpperCase()+item.rarity.slice(1);
+    return'<div class="redeem-item">'
+      +'<div class="redeem-item__header"><div class="redeem-item__dot '+item.dot+'"></div><span class="redeem-item__name">'+esc(item.name)+'</span><span class="redeem-item__badge '+item.badge+'">'+capName+'</span></div>'
+      +'<div class="redeem-item__cost"><svg viewBox="0 0 24 24"><path d="M12 21c0-5 0-8 0-8M12 13c-1.4-2.8-4.2-3.8-6.5-3.8C5.5 12.5 7.8 15 12 15zM12 11c1.1-2.8 3.7-4.2 6.5-4.2C18.5 10.3 16 13.2 12 13z"/></svg>'+item.cost.toLocaleString()+' Seeds</div>'
+      +'<button class="redeem-item__btn"'+(can?'':' disabled')+' onclick="openBuy(\''+item.id+'\')">'+(can?'Redeem':'Not enough Seeds')+'</button>'
+    +'</div>';
+  }).join('');
+}
+function openBuy(id){
+  if(!S.loggedIn){openModal('login-modal');return;}
+  var item=SHOP.find(function(i){return i.id===id;});if(!item)return;
+  _pendingBuy=item;
+  document.getElementById('buy-title').textContent='Redeem '+item.name+'?';
+  document.getElementById('buy-detail').innerHTML='<strong>Cost:</strong> '+item.cost.toLocaleString()+' Seeds<br><strong>Your balance:</strong> '+S.seeds.toLocaleString()+' Seeds<br><strong>After redeem:</strong> '+(S.seeds-item.cost).toLocaleString()+' Seeds<br><br>The item will be sent to your <strong>in-game mailbox</strong> within 24 hours.';
+  openModal('buy-modal');
+}
+function confirmBuy(){
+  if(!_pendingBuy)return;
+  if(S.seeds<_pendingBuy.cost){showToast('Not enough Seeds');closeModal('buy-modal');return;}
+  S.seeds-=_pendingBuy.cost;save();updateSeeds();buildRedeemGrid();
+  closeModal('buy-modal');showToast(_pendingBuy.name+' redeemed! Check your in-game mailbox.');
+  _pendingBuy=null;
+}
+
+/* ── LIVE CHAT ── */
+var chatMsgs=[];
+var chatOpen=false;
+function toggleChat(){chatOpen=!chatOpen;document.getElementById('chat-panel').hidden=!chatOpen;document.getElementById('chat-badge').setAttribute('hidden','');if(chatOpen){document.getElementById('chat-input').focus();scrollChat();}}
+function scrollChat(){var m=document.getElementById('chat-messages');m.scrollTop=m.scrollHeight;}
+function fmtTime(){var d=new Date();var h=d.getHours()%12||12;var m=d.getMinutes().toString().padStart(2,'0');var ap=d.getHours()>=12?'pm':'am';return h+':'+m+ap;}
+
+var CHAT_POOL=[
+  {user:'xXSeedHunterXx',msg:'just put 300 seeds on blood moon appearing tonight fr'},
+  {user:'GardenGoat22',msg:'moon bloom finally dropped lets go!!'},
+  {user:'tomatoking_rblx',msg:'dragon fruit appeared 3 restocks in a row wtf'},
+  {user:'BloomQueen',msg:'anyone else predicting legendary for next pet?'},
+  {user:'CropFlippr',msg:'up 1200 seeds this week ngl this site is op'},
+  {user:'vr0blox',msg:'blood moon prediction paying 4.5x rn if yes hits im rich'},
+  {user:'PlantDaddy99',msg:'gear shop just had master sprinkler fyi'},
+  {user:'NightRaider_',msg:'no blood moon last 4 nights im so confident betting no'},
+  {user:'SeedSniper01',msg:'what are the odds aurora happens during blood moon??'},
+  {user:'GrowifyGod',msg:'predicted divine pet correctly twice this week'},
+  {user:'carrot_bro',msg:'carrot seed every single restock lmaooo'},
+  {user:'MythicHunter',msg:'waiting on that dragon\'s breath restock...'},
+  {user:'r4inb0wfarmer',msg:'rainbow moon just triggered get in the game rn'},
+  {user:'SprinklerKing',msg:'recall wrench worth it or nah for 20k seeds'},
+  {user:'LegendaryLurker',msg:'venus flytrap appeared!! rare sight'},
+  {user:'GagPredictor',msg:'been right 8 of last 10 predictions let\'s gooo'},
+  {user:'n1ghtfarmer',msg:'dusk phase is so short man barely makes it back in time'},
+  {user:'SeedStackr',msg:'this tracker is actually so useful for timing restocks'},
+  {user:'PlotTwist_rblx',msg:'gold moon 3 nights in a row is crazy odds'},
+  {user:'cropwhisperer',msg:'who else is grinding for moon bloom seeds rn'},
+];
+var _chatPool=[].concat(CHAT_POOL);
+function getNextChat(){if(!_chatPool.length){_chatPool=CHAT_POOL.slice().sort(function(){return Math.random()-.5;});}return _chatPool.splice(Math.floor(Math.random()*_chatPool.length),1)[0];}
+
+function addChatMsg(author,text,isMe,time){
+  // Check if author is muted
+  if(!isMe&&S.mutedUsers&&S.mutedUsers.indexOf(author)!==-1)return;
+  var t=time||fmtTime();
+  var msgObj={author:author,text:text,isMe:isMe,time:t,id:'msg-'+Date.now()+'-'+Math.random().toString(36).substr(2,4)};
+  chatMsgs.push(msgObj);
+  if(chatMsgs.length>80)chatMsgs.shift();
+  var m=document.getElementById('chat-messages');
+  var div=document.createElement('div');
+  div.className='chat-msg'+(isMe?' chat-msg--me':'');
+  div.id=msgObj.id;
+  var isAdmin=S.loggedIn&&S.username.toLowerCase()==='abanarblx';
+  var adminBtns=isAdmin&&!isMe?'<div class="chat-admin-btns" style="display:none;gap:4px;margin-top:2px"><button onclick="adminDeleteMsgFromChat(\''+msgObj.id+'\')" style="font-size:.65rem;padding:2px 6px;border:1px solid var(--red);border-radius:4px;background:transparent;color:var(--red);cursor:pointer;font-weight:800">Delete</button><button onclick="adminMuteFromChat(\''+esc(author)+'\')" style="font-size:.65rem;padding:2px 6px;border:1px solid var(--red);border-radius:4px;background:transparent;color:var(--red);cursor:pointer;font-weight:800">Mute</button></div>':'';
+  if(isMe){
+    div.innerHTML='<div class="chat-msg__meta chat-msg__meta--me"><span class="chat-msg__time">'+t+'</span></div><div class="chat-msg__bubble">'+esc(text)+'</div>';
+  }else{
+    div.innerHTML='<div class="chat-msg__meta"><span class="chat-msg__author">'+esc(author)+'</span><span class="chat-msg__time">'+t+'</span></div><div class="chat-msg__bubble">'+esc(text)+'</div>'+adminBtns;
+  }
+  if(isAdmin&&!isMe){
+    div.onmouseover=function(){var ab=div.querySelector('.chat-admin-btns');if(ab)ab.style.display='flex';};
+    div.onmouseout=function(){var ab=div.querySelector('.chat-admin-btns');if(ab)ab.style.display='none';};
+  }
+  m.appendChild(div);
+  if(m.children.length>80)m.removeChild(m.firstChild);
+  scrollChat();
+  if(!chatOpen&&!isMe){document.getElementById('chat-badge').removeAttribute('hidden');}
+}
+function sendChat(){
+  if(!S.loggedIn){openModal('login-modal');return;}
+  if(S.mutedUsers&&S.mutedUsers.indexOf(S.username)!==-1){showToast('You are muted from chat.');return;}
+  var inp=document.getElementById('chat-input');var val=(inp.value||'').trim();
+  if(!val)return;
+  addChatMsg(S.username,val,true);inp.value='';
+}
+function adminDeleteMsgFromChat(msgId){
+  var el=document.getElementById(msgId);if(el)el.remove();
+  chatMsgs=chatMsgs.filter(function(m){return m.id!==msgId;});
+}
+function adminMuteFromChat(username){
+  if(!S.mutedUsers)S.mutedUsers=[];
+  if(S.mutedUsers.indexOf(username)===-1){S.mutedUsers.push(username);save();}
+  showToast(username+' muted from chat');
+}
+// Seed chat
+(function seedChat(){
+  var msgs=[
+    {user:'CropFlippr',msg:'blood moon prediction is live who else betting'},
+    {user:'PlantDaddy99',msg:'tracker just updated — seed shop has bamboo rn'},
+    {user:'tomatoking_rblx',msg:'dragon\'s breath prediction at 12% odds'},
+    {user:'BloomQueen',msg:'this site actually predicted the last 2 drops correctly'},
+  ];
+  var baseMs=Date.now()-msgs.length*110000;
+  msgs.forEach(function(m,i){
+    var d=new Date(baseMs+i*110000);
+    var h=d.getHours()%12||12;var mn=d.getMinutes().toString().padStart(2,'0');var ap=d.getHours()>=12?'pm':'am';
+    addChatMsg(m.user,m.msg,false,h+':'+mn+ap);
+  });
+})();
+function scheduleNextChat(){
+  var delay=Math.floor(Math.random()*23000)+12000;
+  setTimeout(function(){var c=getNextChat();addChatMsg(c.user,c.msg,false);scheduleNextChat();},delay);
+}
+scheduleNextChat();
+
+/* ── ADMIN PANEL ── */
+function switchAdminTab(tabId){
+  document.querySelectorAll('.admin-tab').forEach(function(t){t.classList.remove('is-active');});
+  document.querySelectorAll('.admin-pane').forEach(function(p){p.classList.remove('is-active');});
+  document.getElementById(tabId).classList.add('is-active');
+  // Find and activate the matching tab button
+  var tabs=document.querySelectorAll('.admin-tab');
+  var map={'ap-preds':'Predictions','ap-users':'Users','ap-chat':'Chat','ap-seeds':'Give Seeds'};
+  tabs.forEach(function(t){if(t.textContent===map[tabId])t.classList.add('is-active');});
+  refreshAdminPanel(tabId);
+}
+function refreshAdminPanel(tabId){
+  if(tabId==='ap-users')renderAdminUsers();
+  if(tabId==='ap-chat')renderAdminChat();
+  if(tabId==='ap-preds')renderAdminPredList();
+  if(tabId==='ap-seeds')renderSeedLog();
+}
+
+// Predictions tab
+function adminAddPred(){
+  var q=document.getElementById('ap-q').value.trim();
+  var tag=document.getElementById('ap-tag').value;
+  var closes=document.getElementById('ap-closes').value.trim()||'Open';
+  var optsRaw=document.getElementById('ap-opts').value.trim();
+  if(!q){showToast('Enter a question');return;}
+  if(!optsRaw){showToast('Enter options');return;}
+  var opts=optsRaw.split('\n').map(function(line){
+    var parts=line.split(',');
+    return{label:(parts[0]||'').trim(),prob:parseFloat(parts[1])||50};
+  }).filter(function(o){return o.label;});
+  if(opts.length<2){showToast('Need at least 2 options');return;}
+  // Normalize probabilities
+  var total=opts.reduce(function(s,o){return s+o.prob;},0);
+  opts.forEach(function(o){o.prob=Math.round(o.prob/total*100)/100;});
+  var pred={id:'custom-'+Date.now(),question:q,tag:tag,closes:closes,options:opts,createdAt:Date.now()};
+  if(!S.customPreds)S.customPreds=[];
+  S.customPreds.unshift(pred);save();
+  renderCustomPreds();renderAdminPredList();
+  document.getElementById('ap-q').value='';document.getElementById('ap-opts').value='';document.getElementById('ap-closes').value='';
+  showToast('Prediction added!');
+}
+function renderCustomPreds(){
+  var list=document.querySelector('.pred-list');if(!list)return;
+  // Remove old custom preds
+  document.querySelectorAll('.pred-card--custom').forEach(function(el){el.remove();});
+  if(!S.customPreds||!S.customPreds.length)return;
+  var tagClasses={'night':'tag-night','drop':'tag-drop','event':'tag-event','update':'tag-update','Night event':'tag-night','New drop':'tag-drop','Seed shop':'tag-event','Update':'tag-update'};
+  S.customPreds.forEach(function(p){
+    var card=document.createElement('div');
+    card.className='pred-card pred-card--custom';card.dataset.pid=p.id;
+    var tagClass=tagClasses[p.tag]||'tag-event';
+    var isMulti=p.options.length>2;
+    var optsHtml=p.options.map(function(o){
+      return'<button class="pred-opt" data-prob="'+o.prob+'" onclick="vote(this)"><span>'+esc(o.label)+'</span><span class="pred-pct">'+Math.round(o.prob*100)+'%</span></button>';
+    }).join('');
+    card.innerHTML='<div class="pred-header"><span class="pred-tag '+tagClass+'">'+esc(p.tag)+'</span><span class="pred-closes">'+esc(p.closes)+'</span></div>'
+      +'<p class="pred-q">'+esc(p.question)+'</p>'
+      +'<div class="pred-opts"'+(isMulti?' style="grid-template-columns:1fr 1fr"':'')+'>'+optsHtml+'</div>'
+      +'<div class="bet-row"><span class="bet-row__label">Wager</span><div class="bet-input-wrap"><svg viewBox="0 0 24 24"><path d="M12 21c0-5 0-8 0-8M12 13c-1.4-2.8-4.2-3.8-6.5-3.8C5.5 12.5 7.8 15 12 15zM12 11c1.1-2.8 3.7-4.2 6.5-4.2C18.5 10.3 16 13.2 12 13z"/></svg><input class="bet-input" type="number" min="10" max="9999" placeholder="50" oninput="updateWin(this)"></div><div class="bet-presets"><button class="bet-preset" onclick="setPreset(this,50)">50</button><button class="bet-preset" onclick="setPreset(this,100)">100</button><button class="bet-preset" onclick="setPreset(this,250)">250</button></div></div>'
+      +'<div class="pred-foot"><span class="pred-voters"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg> '+Math.floor(Math.random()*3000+500).toLocaleString()+'</span><span class="pred-win"><svg viewBox="0 0 24 24"><path d="M12 21c0-5 0-8 0-8M12 13c-1.4-2.8-4.2-3.8-6.5-3.8C5.5 12.5 7.8 15 12 15zM12 11c1.1-2.8 3.7-4.2 6.5-4.2C18.5 10.3 16 13.2 12 13z"/></svg><span class="win-display">Pick an option</span></span></div>'
+      +'<button class="pred-confirm-btn" hidden onclick="placeBet(this)"><svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg> Confirm bet</button>';
+    list.insertBefore(card,list.firstChild);
+  });
+}
+function renderAdminPredList(){
+  var el=document.getElementById('ap-pred-list');if(!el)return;
+  if(!S.customPreds||!S.customPreds.length){el.innerHTML='<div style="font-size:.82rem;color:var(--text-2);font-weight:700;padding:10px 0">No custom predictions yet.</div>';return;}
+  el.innerHTML=S.customPreds.map(function(p){
+    return'<div class="admin-row"><div style="flex:1"><div class="admin-row__name">'+esc(p.question)+'</div><div class="admin-row__sub">'+esc(p.tag)+' · '+esc(p.closes)+' · '+p.options.length+' options</div></div><button class="admin-small-btn admin-small-btn--red" onclick="adminDeletePred(\''+p.id+'\')">Delete</button></div>';
+  }).join('');
+}
+function adminDeletePred(id){
+  S.customPreds=(S.customPreds||[]).filter(function(p){return p.id!==id;});
+  save();renderCustomPreds();renderAdminPredList();showToast('Prediction deleted');
+}
+
+// Users tab
+function renderAdminUsers(){
+  var el=document.getElementById('ap-users-list');if(!el)return;
+  var html='<div class="admin-row"><div style="flex:1"><div class="admin-row__name">'+esc(S.username)+'</div><div class="admin-row__sub">ID: '+esc(S.userId||'N/A')+' · Seeds: '+S.seeds.toLocaleString()+' · Missions: '+(S.missionsCompleted||0)+'</div></div></div>';
+  // Show muted users
+  if(S.mutedUsers&&S.mutedUsers.length){
+    html+='<div style="margin-top:10px;font-size:.76rem;font-weight:900;color:var(--text-2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">Muted Users</div>';
+    html+=S.mutedUsers.map(function(u){
+      return'<div class="admin-row"><div class="admin-row__name">'+esc(u)+'</div><button class="admin-small-btn" onclick="adminUnmuteUser(\''+esc(u).replace(/'/g,"\\'")+'\')">Unmute</button></div>';
+    }).join('');
+  }
+  el.innerHTML=html;
+}
+function adminMuteUser(username){if(!username){username=(document.getElementById("ap-mute-input")||{}).value;if(document.getElementById("ap-mute-input"))document.getElementById("ap-mute-input").value="";}username=(username||"").trim();
+  if(!username)return;
+  if(!S.mutedUsers)S.mutedUsers=[];
+  if(S.mutedUsers.indexOf(username)===-1){S.mutedUsers.push(username);save();}
+  renderAdminUsers();showToast(username+' muted');
+}
+function adminUnmuteUser(username){
+  S.mutedUsers=(S.mutedUsers||[]).filter(function(u){return u!==username;});
+  save();renderAdminUsers();showToast(username+' unmuted');
+}
+
+// Chat tab
+function renderAdminChat(){
+  var el=document.getElementById('ap-chat-list');if(!el)return;
+  if(!chatMsgs.length){el.innerHTML='<div style="font-size:.82rem;color:var(--text-2);font-weight:700;padding:10px 0">No messages yet.</div>';return;}
+  el.innerHTML=chatMsgs.slice(-20).map(function(m){
+    return'<div class="admin-chat-msg"><span class="admin-chat-msg__author">'+esc(m.author)+'</span><span class="admin-chat-msg__text">'+esc(m.text)+'</span><div class="admin-chat-msg__actions"><button class="admin-small-btn admin-small-btn--red" onclick="adminDeleteMsg(\''+m.id+'\')">Del</button><button class="admin-small-btn admin-small-btn--red" onclick="adminMuteUser(\''+esc(m.author).replace(/'/g,"\\'")+'\');renderAdminChat()">Mute</button></div></div>';
+  }).join('');
+}
+function adminDeleteMsg(msgId){
+  var el=document.getElementById(msgId);if(el)el.remove();
+  chatMsgs=chatMsgs.filter(function(m){return m.id!==msgId;});
+  renderAdminChat();
+}
+
+// Give Seeds tab
+function adminGiveSeeds(){
+  var username=document.getElementById('ap-seed-user').value.trim();
+  var amount=parseInt(document.getElementById('ap-seed-amount').value)||0;
+  if(!username){showToast('Enter a username');return;}
+  if(amount<=0){showToast('Enter a positive amount');return;}
+  // If it's the current user, give directly
+  if(username.toLowerCase()===S.username.toLowerCase()){
+    S.seeds+=amount;save();updateSeeds();buildRedeemGrid();
+    var logEntry={to:username,amount:amount,date:new Date().toLocaleString(),status:'Delivered'};
+    if(!S.seedLog)S.seedLog=[];S.seedLog.unshift(logEntry);save();
+    renderSeedLog();
+    showToast('Gave '+amount+' Seeds to '+username);
+  }else{
+    // Queue for another user (stored in localStorage for demo)
+    var pending=[];try{pending=JSON.parse(localStorage.getItem('growify_pending_seeds')||'[]');}catch(e){}
+    pending.push({to:username,amount:amount,date:new Date().toLocaleString()});
+    try{localStorage.setItem('growify_pending_seeds',JSON.stringify(pending));}catch(e){}
+    var logEntry={to:username,amount:amount,date:new Date().toLocaleString(),status:'Pending (will deliver on login)'};
+    if(!S.seedLog)S.seedLog=[];S.seedLog.unshift(logEntry);save();
+    renderSeedLog();
+    showToast(amount+' Seeds queued for '+username+' — will deliver when they log in');
+  }
+  document.getElementById('ap-seed-user').value='';document.getElementById('ap-seed-amount').value='';
+}
+function renderSeedLog(){
+  var el=document.getElementById('ap-seed-log');if(!el)return;
+  if(!S.seedLog||!S.seedLog.length){el.innerHTML='<div style="font-size:.82rem;color:var(--text-2);font-weight:700;padding:10px 0">No seeds given yet.</div>';return;}
+  el.innerHTML=S.seedLog.slice(0,20).map(function(entry){
+    return'<div class="admin-row"><div style="flex:1"><div class="admin-row__name">'+esc(entry.to)+' — '+entry.amount.toLocaleString()+' Seeds</div><div class="admin-row__sub">'+esc(entry.date)+' · '+esc(entry.status)+'</div></div></div>';
+  }).join('');
+}
+function checkPendingSeeds(){
+  if(!S.loggedIn)return;
+  try{
+    var pending=JSON.parse(localStorage.getItem('growify_pending_seeds')||'[]');
+    var remaining=[];
+    pending.forEach(function(p){
+      if(p.to.toLowerCase()===S.username.toLowerCase()){
+        S.seeds+=p.amount;
+        showToast('You received '+p.amount+' Seeds from admin!');
+      }else{remaining.push(p);}
+    });
+    if(remaining.length!==pending.length){save();updateSeeds();buildRedeemGrid();
+      localStorage.setItem('growify_pending_seeds',JSON.stringify(remaining));
+    }
+  }catch(e){}
+}
+
+/* ── INIT ── */
+if(S.loggedIn)applyLoggedIn();
+loadOffers();
+buildRedeemGrid();
+startOfferPolling();
+</script>
+</body></html>
