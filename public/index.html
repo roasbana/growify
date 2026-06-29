@@ -152,6 +152,7 @@ input{font-family:inherit}
 .stock-items{display:flex;flex-wrap:wrap;gap:8px}
 .stock-item{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--surface-2);border:1.5px solid var(--surface-line);border-radius:var(--radius-m);min-width:0;transition:border-color .15s}
 .stock-item--live{border-color:var(--green);background:#f0fae8}
+.stock-item__img{width:36px;height:36px;object-fit:contain;flex-shrink:0;border-radius:6px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.1))}
 .stock-item__info{flex:1;min-width:0}
 .stock-item__name{font-size:.82rem;font-weight:900;color:var(--text-0);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stock-item__rar{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.3px}
@@ -227,7 +228,11 @@ input{font-family:inherit}
 .pred-win{font-size:.78rem;font-weight:900;color:var(--green-deep);display:flex;align-items:center;gap:4px}
 .pred-win svg{width:13px;height:13px;fill:var(--gold-deep)}
 /* REDEEM GRID */
-.redeem-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.redeem-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(max-width:500px){.redeem-grid{grid-template-columns:1fr}}
+.redeem-item{background:var(--surface);border:2px solid var(--surface-line);border-radius:var(--radius-m);padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;transition:border-color .15s,box-shadow .15s,transform .12s}
+.redeem-item:hover{border-color:var(--green);box-shadow:0 6px 20px rgba(100,180,60,.15);transform:translateY(-2px)}
+.redeem-item__img{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,.12));margin-bottom:2px}
 .redeem-item{background:var(--surface-2);border:1.5px solid var(--surface-line);border-radius:var(--radius-m);padding:12px;display:flex;flex-direction:column;gap:8px;transition:border-color .15s}
 .redeem-item:hover{border-color:rgba(103,194,63,.4)}
 .redeem-item__header{display:flex;align-items:center;gap:7px}
@@ -462,8 +467,8 @@ input{font-family:inherit}
 <header class="topbar">
   <div class="topbar__inner">
     <a class="topbar__home" href="/" aria-label="Growify home">
-      <div class="avatar"><span class="avatar__face">^_^</span></div>
-      <span class="topbar__logo"><span>grow</span>ify</span>
+      <svg class="topbar__icon" viewBox="0 0 36 36" width="34" height="34" fill="none"><circle cx="18" cy="18" r="17" fill="#fff" fill-opacity=".18"/><circle cx="18" cy="18" r="15" fill="var(--green)" stroke="var(--ink)" stroke-width="2"/><path d="M18 26c0-4.5 0-7 0-7" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M18 19c-1.8-3-5-4.5-7.5-4.5.5 4 3.5 7 7.5 7z" fill="#fff" fill-opacity=".9"/><path d="M18 17c1.5-3 4.5-5 7.5-5-.5 4.5-3.5 8-7.5 8z" fill="#fff" fill-opacity=".7"/><circle cx="14" cy="16" r="1" fill="var(--ink)" opacity=".5"/><circle cx="22" cy="15" r="1" fill="var(--ink)" opacity=".5"/></svg>
+      <span class="topbar__logo"><span>Grow</span>ify</span>
     </a>
     <nav id="nav-links" style="display:none;align-items:center;gap:4px;margin-right:auto;margin-left:12px">
       <a href="#preds-section" onclick="scrollToSection(event,'preds-section')" style="font-size:.78rem;font-weight:800;color:rgba(255,255,255,.75);padding:4px 8px;border-radius:6px;transition:color .15s,background .15s" onmouseover="this.style.color='#fff';this.style.background='rgba(255,255,255,.1)'" onmouseout="this.style.color='rgba(255,255,255,.75)';this.style.background='transparent'">Predictions</a>
@@ -897,6 +902,13 @@ input{font-family:inherit}
     </div>
   </div>
 
+  <!-- REDEEM SHOP (shown on /redeem page) -->
+  <div class="card" id="redeem-section" style="display:none">
+    <div class="section-label"><span class="section-label__dot" style="background:var(--gold)" aria-hidden="true"></span>Redeem Items</div>
+    <p style="font-size:.84rem;font-weight:700;color:var(--text-1);margin-bottom:14px;line-height:1.55">Spend your Seeds on real GAG2 items — delivered to your in-game mailbox within 24 hours.</p>
+    <div class="redeem-grid" id="redeem-grid"></div>
+  </div>
+
   <!-- LEADERBOARD -->
   <div class="card">
     <div class="section-label"><span class="section-label__dot" aria-hidden="true"></span>Top predictors</div>
@@ -1049,15 +1061,15 @@ function renderStockData(json){
   var gear=(data.gear&&data.gear.items)||[];
   document.getElementById('gear-stock').innerHTML=gear.length?gear.map(stockItemHtml).join(''):'<div class="stock-empty">Gear data coming soon.</div>';
   document.getElementById('gear-updated').textContent=updated;
-  document.getElementById('tracker-updated').textContent=json.source==='gag.gg'?'Live · gag.gg':(updated||'Live');
+  document.getElementById('tracker-updated').textContent=updated||'Live';
 }
 function stockItemHtml2(item,inStock){
   var rar=(item.rarity||'Common').toLowerCase();
-  var rarClass=RARITY_MAP[rar]||'rarity-common';
   var RARITY_COLORS={'common':'#a8b5a0','uncommon':'#5ad15a','rare':'#2f95ff','epic':'#9a55f0','legendary':'#f0a81e','mythic':'#ff5c8a','super':'#27e0c8'};
   var dotColor=RARITY_COLORS[rar]||'#a8b5a0';
   var capRar=item.rarity||'Common';
-  var badge='badge-'+(rar==='uncommon'?'uncommon':rar);
+  var slug=(item.name||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');
+  var imgUrl='https://gag.gg/seeds/'+slug+'.png';
   var statusHtml='';
   if(inStock){
     statusHtml='<span class="stock-item__status stock-item__status--live">In stock'+(item.quantity?' ×'+item.quantity:'')+'</span>';
@@ -1068,7 +1080,7 @@ function stockItemHtml2(item,inStock){
   }else{
     statusHtml='<span class="stock-item__status">Not seen recently</span>';
   }
-  return'<div class="stock-item'+(inStock?' stock-item--live':'')+'"><div class="stock-rarity-dot" style="background:'+dotColor+'"></div><div class="stock-item__info"><div class="stock-item__name">'+esc(item.name)+'</div><div class="stock-item__rar" style="color:'+dotColor+'">'+capRar+'</div></div>'+statusHtml+'</div>';
+  return'<div class="stock-item'+(inStock?' stock-item--live':'')+'"><img class="stock-item__img" src="'+esc(imgUrl)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'"><div class="stock-item__info"><div class="stock-item__name">'+esc(item.name)+'</div><div class="stock-item__rar" style="color:'+dotColor+'">'+capRar+'</div></div>'+statusHtml+'</div>';
 }
 
 async function fetchStockFromServer(){
@@ -1556,15 +1568,31 @@ var SHOP=[
   {id:'poison_apple',name:'Poison Apple Seed',rarity:'mythic',cost:13500,dot:'rarity-mythic',badge:'badge-mythic'},
 ];
 var _pendingBuy=null;
+var SEED_IMGS={
+  'strawberry':'https://gag.gg/seeds/strawberry.png',
+  'bamboo':'https://gag.gg/seeds/bamboo.png',
+  'green_bean':'https://gag.gg/seeds/green-bean.png',
+  'mango':'https://gag.gg/seeds/mango.png',
+  'recall_wrench':'https://gag.gg/seeds/recall-wrench.png',
+  'master_sprinkler':'https://gag.gg/seeds/master-sprinkler.png',
+  'venus':'https://gag.gg/seeds/venus-fly-trap.png',
+  'moon_bloom':'https://gag.gg/seeds/moon-bloom.png',
+  'dragons_breath':'https://gag.gg/seeds/dragons-breath.png',
+  'poison_apple':'https://gag.gg/seeds/poison-apple.png',
+};
+function getSeedImg(slug){return SEED_IMGS[slug]||'';}
 function buildRedeemGrid(){
   var el=document.getElementById('redeem-grid');if(!el)return;
   el.innerHTML=SHOP.map(function(item){
-    var can=S.seeds>=item.cost;
+    var can=S.loggedIn&&S.seeds>=item.cost;
     var capName=item.rarity.charAt(0).toUpperCase()+item.rarity.slice(1);
+    var img=getSeedImg(item.id);
+    var imgHtml=img?'<img class="redeem-item__img" src="'+esc(img)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'';
     return'<div class="redeem-item">'
+      +imgHtml
       +'<div class="redeem-item__header"><div class="redeem-item__dot '+item.dot+'"></div><span class="redeem-item__name">'+esc(item.name)+'</span><span class="redeem-item__badge '+item.badge+'">'+capName+'</span></div>'
       +'<div class="redeem-item__cost"><svg viewBox="0 0 24 24"><path d="M12 21c0-5 0-8 0-8M12 13c-1.4-2.8-4.2-3.8-6.5-3.8C5.5 12.5 7.8 15 12 15zM12 11c1.1-2.8 3.7-4.2 6.5-4.2C18.5 10.3 16 13.2 12 13z"/></svg>'+item.cost.toLocaleString()+' Seeds</div>'
-      +'<button class="redeem-item__btn"'+(can?'':' disabled')+' onclick="openBuy(\''+item.id+'\')">'+(can?'Redeem':'Not enough Seeds')+'</button>'
+      +'<button class="redeem-item__btn"'+(can?'':' disabled')+' onclick="openBuy(\''+item.id+'\')">'+(S.loggedIn?(can?'Redeem':'Not enough Seeds'):'Sign in first')+'</button>'
     +'</div>';
   }).join('');
 }
@@ -1844,7 +1872,19 @@ function checkPendingSeeds(){
 }
 
 /* ── INIT ── */
+var IS_REDEEM_PAGE=window.location.pathname==='/redeem';
+if(IS_REDEEM_PAGE){
+  // Hide everything except topbar, redeem, footer
+  document.querySelectorAll('.hero,.chips,.card,#preds-section,.chat-toggle-wrap').forEach(function(el){el.style.display='none';});
+  document.getElementById('redeem-section').style.display='block';
+  // Update page title
+  document.title='Redeem Items — Growify';
+}
 if(S.loggedIn)applyLoggedIn();
+if(IS_REDEEM_PAGE){
+  document.getElementById('redeem-section').style.display='block';
+  buildRedeemGrid();
+}
 loadOffers();
 buildRedeemGrid();
 startOfferPolling();

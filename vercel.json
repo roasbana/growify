@@ -3,6 +3,6 @@
     { "source": "/api/roblox-user", "destination": "/api/roblox-user" },
     { "source": "/api/roblox-profile", "destination": "/api/roblox-profile" },
     { "source": "/api/stock", "destination": "/api/stock" },
-    { "source": "/redeem", "destination": "/redeem.html" }
+    { "source": "/redeem", "destination": "/index.html" }
   ]
 }

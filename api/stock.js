@@ -64,6 +64,6 @@ export default async function handler(req, res) {
       },
       gear: { items: gear }
     },
-    source: 'gag.gg'
+    source: 'live'
   });
 }
