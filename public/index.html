@@ -11,7 +11,7 @@
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
-html{font-family:'Nunito',system-ui,sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;zoom:1.10}
+html{font-family:'Nunito',system-ui,sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;zoom:1.15}
 body{min-height:100dvh;overflow-x:hidden;background:var(--sky-top)}
 a{color:inherit;text-decoration:none}
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
@@ -72,6 +72,8 @@ input{font-family:inherit}
 .user-pill{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 12px 0 6px;border-radius:10px;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.24);box-shadow:inset 0 1px rgba(255,255,255,.18),0 2px rgba(0,0,0,.22);font-weight:800;font-size:.88rem;cursor:pointer;transition:filter .12s}
 .user-pill:hover{filter:brightness(1.1)}
 .user-pill__avatar{width:28px;height:28px;border-radius:7px;background:rgba(255,255,255,.3);object-fit:cover;flex-shrink:0}
+.user-pill__logout{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.15);color:rgba(255,255,255,.7);font-size:.7rem;display:flex;align-items:center;justify-content:center;border:none;cursor:pointer;padding:0;margin-left:2px;transition:background .15s}
+.user-pill__logout:hover{background:rgba(255,100,100,.4);color:#fff}
 
 /* MAIN */
 .app-main{position:relative;z-index:1;width:100%;max-width:var(--maxw);margin:0 auto;padding:calc(var(--topbar-h) + var(--safe-top) + clamp(16px,3vh,28px)) 16px calc(clamp(24px,4vh,40px) + var(--safe-bottom));display:flex;flex-direction:column;gap:clamp(14px,2.5vh,20px);animation:rise .75s .04s cubic-bezier(.2,.7,.2,1) both}
@@ -489,9 +491,10 @@ input{font-family:inherit}
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5A3.5 3.5 0 0 1 8.5 12 3.5 3.5 0 0 1 12 8.5a3.5 3.5 0 0 1 3.5 3.5 3.5 3.5 0 0 1-3.5 3.5m7.43-2.53c.04-.32.07-.64.07-.97s-.03-.66-.07-1l2.11-1.63c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.3-.61-.22l-2.49 1c-.52-.4-1.08-.73-1.69-.98l-.38-2.65C14.46 2.18 14.25 2 14 2h-4c-.25 0-.46.18-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1c-.23-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64L4.57 11c-.04.34-.07.67-.07 1s.03.65.07.97l-2.11 1.66c-.19.15-.25.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1.01c.52.4 1.08.73 1.69.98l.38 2.65c.03.24.24.42.49.42h4c.25 0 .46-.18.49-.42l.38-2.65c.61-.25 1.17-.58 1.69-.98l2.49 1.01c.23.09.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.66z"/></svg>
         Admin
       </button>
-      <div class="user-pill" id="user-pill" hidden onclick="openModal('login-modal')">
+      <div class="user-pill" id="user-pill" hidden>
         <img class="user-pill__avatar" id="pill-avatar" src="" alt="">
         <span id="pill-name"></span>
+        <button class="user-pill__logout" onclick="doLogout()" title="Log out">✕</button>
       </div>
       <button class="topbar__signin" id="topbar-signin" onclick="openModal('login-modal')">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.164 0 0 18.836 18.836 24 24 5.164 5.164 0zm9.456 14.745-5.193-1.424 1.424-5.193 5.193 1.424-1.424 5.193z"/></svg>
@@ -599,8 +602,9 @@ input{font-family:inherit}
         <div class="admin-field"><label>Tag</label>
           <select id="ap-tag"><option value="night">Night event</option><option value="drop">New drop</option><option value="event">Seed shop</option><option value="update">Update</option></select>
         </div>
-        <div class="admin-field"><label>Closes</label><input id="ap-closes" placeholder="Closes at next night"></div>
+        <div class="admin-field"><label>Closes at</label><input id="ap-closes" type="datetime-local"></div>
         <div class="admin-field"><label>Options (one per line: Label, Prob%)</label><textarea id="ap-opts" rows="4" placeholder="Yes, 18&#10;No, 82"></textarea></div>
+        <div class="admin-field"><label>Correct answer (optional — set now or resolve later)</label><input id="ap-answer" placeholder="e.g. Yes"></div>
         <button class="brick-btn" style="width:100%" onclick="adminAddPred()">Add Prediction</button>
         <div id="ap-pred-list" style="margin-top:8px"></div>
       </div>
@@ -1230,7 +1234,8 @@ function placeBet(confirmBtn){
   confirmBtn.setAttribute('hidden','');sel.classList.remove('is-sel');
   // Store the bet and schedule resolution
   var betId='bet-'+Date.now();
-  var bet={id:betId,wager:val,option:optName,prob:prob,payout:payout,placed:Date.now()};
+  var predId=card.dataset.pid||'builtin-'+card.querySelector('.pred-q').textContent.substring(0,20);
+  var bet={id:betId,predId:predId,wager:val,option:optName,prob:prob,payout:payout,placed:Date.now()};
   var bets=[];try{bets=JSON.parse(localStorage.getItem('growify_bets')||'[]');}catch(e){}
   bets.push(bet);
   try{localStorage.setItem('growify_bets',JSON.stringify(bets));}catch(e){}
@@ -1773,7 +1778,10 @@ function refreshAdminPanel(tabId){
 function adminAddPred(){
   var q=document.getElementById('ap-q').value.trim();
   var tag=document.getElementById('ap-tag').value;
-  var closes=document.getElementById('ap-closes').value.trim()||'Open';
+  var closesInput=document.getElementById('ap-closes').value;
+  var closes=closesInput?new Date(closesInput).toLocaleString():'Open';
+  var closesAt=closesInput?new Date(closesInput).getTime():null;
+  var answer=(document.getElementById('ap-answer').value||'').trim();
   var optsRaw=document.getElementById('ap-opts').value.trim();
   if(!q){showToast('Enter a question');return;}
   if(!optsRaw){showToast('Enter options');return;}
@@ -1785,12 +1793,35 @@ function adminAddPred(){
   // Normalize probabilities
   var total=opts.reduce(function(s,o){return s+o.prob;},0);
   opts.forEach(function(o){o.prob=Math.round(o.prob/total*100)/100;});
-  var pred={id:'custom-'+Date.now(),question:q,tag:tag,closes:closes,options:opts,createdAt:Date.now()};
+  var pred={id:'custom-'+Date.now(),question:q,tag:tag,closes:closes,closesAt:closesAt,answer:answer||null,resolved:false,options:opts,createdAt:Date.now()};
   if(!S.customPreds)S.customPreds=[];
   S.customPreds.unshift(pred);save();
   renderCustomPreds();renderAdminPredList();
-  document.getElementById('ap-q').value='';document.getElementById('ap-opts').value='';document.getElementById('ap-closes').value='';
+  document.getElementById('ap-q').value='';document.getElementById('ap-opts').value='';document.getElementById('ap-closes').value='';document.getElementById('ap-answer').value='';
   showToast('Prediction added!');
+}
+function adminResolvePred(id,winningOption){
+  var pred=(S.customPreds||[]).find(function(p){return p.id===id;});
+  if(!pred)return;
+  pred.resolved=true;
+  pred.answer=winningOption;
+  save();
+  // Pay out all bets on this prediction
+  var bets=[];try{bets=JSON.parse(localStorage.getItem('growify_bets')||'[]');}catch(e){}
+  var paid=0;
+  bets.forEach(function(b){
+    if(!b.resolved&&b.predId===id){
+      b.resolved=true;
+      if(b.option===winningOption){
+        b.won=true;
+        S.seeds+=b.payout;paid+=b.payout;
+      }else{b.won=false;}
+    }
+  });
+  try{localStorage.setItem('growify_bets',JSON.stringify(bets));}catch(e){}
+  if(paid>0){save();updateSeeds();showToast('Resolved! Paid out '+paid+' Seeds to winners');}
+  else{showToast('Resolved — "'+winningOption+'" is the correct answer');}
+  renderCustomPreds();renderAdminPredList();
 }
 function renderCustomPreds(){
   var list=document.querySelector('.pred-list');if(!list)return;
@@ -1819,7 +1850,23 @@ function renderAdminPredList(){
   var el=document.getElementById('ap-pred-list');if(!el)return;
   if(!S.customPreds||!S.customPreds.length){el.innerHTML='<div style="font-size:.82rem;color:var(--text-2);font-weight:700;padding:10px 0">No custom predictions yet.</div>';return;}
   el.innerHTML=S.customPreds.map(function(p){
-    return'<div class="admin-row"><div style="flex:1"><div class="admin-row__name">'+esc(p.question)+'</div><div class="admin-row__sub">'+esc(p.tag)+' · '+esc(p.closes)+' · '+p.options.length+' options</div></div><button class="admin-small-btn admin-small-btn--red" onclick="adminDeletePred(\''+p.id+'\')">Delete</button></div>';
+    var statusHtml='';
+    if(p.resolved){
+      statusHtml='<span style="color:var(--green);font-size:.76rem;font-weight:900">✓ Resolved: '+esc(p.answer)+'</span>';
+    }else{
+      // Show resolve buttons for each option
+      var resolveBtns=p.options.map(function(o){
+        return'<button class="admin-small-btn" onclick="adminResolvePred(\''+p.id+'\',\''+esc(o.label).replace(/'/g,"\\'")+'\')">'+esc(o.label)+'</button>';
+      }).join(' ');
+      statusHtml='<div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-top:4px"><span style="font-size:.72rem;font-weight:800;color:var(--text-2)">Resolve:</span>'+resolveBtns+'</div>';
+    }
+    var timeLeft='';
+    if(p.closesAt){
+      var remaining=p.closesAt-Date.now();
+      if(remaining<=0)timeLeft=' · <span style="color:var(--red)">Closed</span>';
+      else{var h=Math.floor(remaining/3600000);var m=Math.floor((remaining%3600000)/60000);timeLeft=' · Closes in '+h+'h '+m+'m';}
+    }
+    return'<div class="admin-row"><div style="flex:1"><div class="admin-row__name">'+esc(p.question)+'</div><div class="admin-row__sub">'+esc(p.tag)+timeLeft+' · '+p.options.length+' options</div>'+statusHtml+'</div><button class="admin-small-btn admin-small-btn--red" onclick="adminDeletePred(\''+p.id+'\')">Delete</button></div>';
   }).join('');
 }
 function adminDeletePred(id){
@@ -1830,15 +1877,39 @@ function adminDeletePred(id){
 // Users tab
 function renderAdminUsers(){
   var el=document.getElementById('ap-users-list');if(!el)return;
-  var html='<div class="admin-row"><div style="flex:1"><div class="admin-row__name">'+esc(S.username)+'</div><div class="admin-row__sub">ID: '+esc(S.userId||'N/A')+' · Seeds: '+S.seeds.toLocaleString()+' · Missions: '+(S.missionsCompleted||0)+'</div></div></div>';
-  // Show muted users
-  if(S.mutedUsers&&S.mutedUsers.length){
-    html+='<div style="margin-top:10px;font-size:.76rem;font-weight:900;color:var(--text-2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">Muted Users</div>';
-    html+=S.mutedUsers.map(function(u){
-      return'<div class="admin-row"><div class="admin-row__name">'+esc(u)+'</div><button class="admin-small-btn" onclick="adminUnmuteUser(\''+esc(u).replace(/'/g,"\\'")+'\')">Unmute</button></div>';
+  var reg=getUserRegistry();
+  var keys=Object.keys(reg);
+  // Update current user in registry
+  registerUser();
+  var html='<div style="font-size:.76rem;font-weight:900;color:var(--text-2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">All Users ('+keys.length+')</div>';
+  if(!keys.length){html+='<div style="font-size:.82rem;color:var(--text-2);font-weight:700;padding:10px 0">No users registered yet.</div>';}
+  else{
+    // Sort by last seen, most recent first
+    keys.sort(function(a,b){return(reg[b].lastSeen||0)-(reg[a].lastSeen||0);});
+    html+=keys.map(function(k){
+      var u=reg[k];
+      var isCurrent=S.loggedIn&&k===S.username.toLowerCase();
+      var lastSeen=u.lastSeen?new Date(u.lastSeen).toLocaleString():'Unknown';
+      var muted=S.mutedUsers&&S.mutedUsers.indexOf(u.username)!==-1;
+      return'<div class="admin-row'+(isCurrent?' admin-row--current':'')+'">'
+        +'<div style="flex:1">'
+        +'<div class="admin-row__name">'+esc(u.username)+(isCurrent?' <span style="color:var(--green);font-size:.7rem">● online</span>':'')+(muted?' <span style="color:var(--red);font-size:.7rem">muted</span>':'')+'</div>'
+        +'<div class="admin-row__sub">ID: '+esc(u.userId||'N/A')+' · Seeds: '+(u.seeds||0).toLocaleString()+' · Last: '+lastSeen+'</div>'
+        +'</div>'
+        +'<div style="display:flex;gap:4px">'
+        +'<button class="admin-small-btn" onclick="adminQuickGive(\''+esc(u.username).replace(/'/g,"\\'")+'\',100)">+100</button>'
+        +'<button class="admin-small-btn" onclick="adminQuickGive(\''+esc(u.username).replace(/'/g,"\\'")+'\',500)">+500</button>'
+        +(muted?'<button class="admin-small-btn" onclick="adminUnmuteUser(\''+esc(u.username).replace(/'/g,"\\'")+'\')">Unmute</button>':'<button class="admin-small-btn admin-small-btn--red" onclick="adminMuteUser(\''+esc(u.username).replace(/'/g,"\\'")+'\')">Mute</button>')
+        +'</div></div>';
     }).join('');
   }
   el.innerHTML=html;
+}
+function adminQuickGive(username,amount){
+  document.getElementById('ap-seed-user').value=username;
+  document.getElementById('ap-seed-amount').value=amount;
+  adminGiveSeeds();
+  renderAdminUsers();
 }
 function adminMuteUser(username){if(!username){username=(document.getElementById("ap-mute-input")||{}).value;if(document.getElementById("ap-mute-input"))document.getElementById("ap-mute-input").value="";}username=(username||"").trim();
   if(!username)return;
@@ -1866,27 +1937,80 @@ function adminDeleteMsg(msgId){
 }
 
 // Give Seeds tab
+/* ── USER REGISTRY (tracks all users across sessions) ── */
+function getUserRegistry(){
+  try{return JSON.parse(localStorage.getItem('growify_user_registry')||'{}');}catch(e){return{};}
+}
+function saveUserRegistry(reg){
+  try{localStorage.setItem('growify_user_registry',JSON.stringify(reg));}catch(e){}
+}
+function registerUser(){
+  if(!S.loggedIn)return;
+  var reg=getUserRegistry();
+  var key=S.username.toLowerCase();
+  reg[key]={username:S.username,robloxName:S.robloxName||S.username,userId:S.userId,avatarUrl:S.avatarUrl,seeds:S.seeds,lastSeen:Date.now()};
+  saveUserRegistry(reg);
+}
+function syncUserFromRegistry(){
+  if(!S.loggedIn)return;
+  var reg=getUserRegistry();
+  var key=S.username.toLowerCase();
+  if(reg[key]&&reg[key].seeds!==undefined&&reg[key].seeds!==S.seeds){
+    // Check if admin gave seeds (registry has more than local)
+    if(reg[key].seeds>S.seeds){
+      var diff=reg[key].seeds-S.seeds;
+      S.seeds=reg[key].seeds;
+      save();updateSeeds();
+      showToast('You received '+diff+' Seeds from admin!');
+    }
+  }
+}
+
+/* ── LOGOUT ── */
+function doLogout(){
+  // Save final state to registry before logout
+  registerUser();
+  S.loggedIn=false;S.username='';S.robloxName='';S.userId=null;S.avatarUrl='';S.seeds=0;
+  save();
+  document.getElementById('topbar-signin').removeAttribute('hidden');
+  document.getElementById('user-pill').setAttribute('hidden','');
+  document.getElementById('balance-section').setAttribute('hidden','');
+  document.getElementById('nav-links').style.display='none';
+  var ab=document.getElementById('admin-btn');if(ab){ab.setAttribute('hidden','');ab.style.display='none';}
+  document.getElementById('topbar-seed-count').textContent='0';
+  showToast('Logged out');
+  // Restore hero CTA
+  var cta=document.getElementById('hero-cta');
+  if(cta){cta.onclick=function(){openModal('login-modal');};cta.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" width="15" height="15"><path d="M5.164 0 0 18.836 18.836 24 24 5.164 5.164 0zm9.456 14.745-5.193-1.424 1.424-5.193 5.193 1.424-1.424 5.193z"/></svg> Get started';}
+}
+
 function adminGiveSeeds(){
   var username=document.getElementById('ap-seed-user').value.trim();
   var amount=parseInt(document.getElementById('ap-seed-amount').value)||0;
   if(!username){showToast('Enter a username');return;}
   if(amount<=0){showToast('Enter a positive amount');return;}
-  // If it's the current user, give directly
-  if(username.toLowerCase()===S.username.toLowerCase()){
-    S.seeds+=amount;save();updateSeeds();buildRedeemGrid();
-    var logEntry={to:username,amount:amount,date:new Date().toLocaleString(),status:'Delivered'};
+  // If it's the current user, give directly AND update registry
+  if(username.toLowerCase()===S.username.toLowerCase()||username.toLowerCase()===(S.robloxName||'').toLowerCase()){
+    S.seeds+=amount;save();updateSeeds();buildRedeemGrid();registerUser();
+    var logEntry={to:username,amount:amount,date:new Date().toLocaleString(),status:'✓ Delivered'};
     if(!S.seedLog)S.seedLog=[];S.seedLog.unshift(logEntry);save();
-    renderSeedLog();
+    renderSeedLog();renderAdminUsers();
     showToast('Gave '+amount+' Seeds to '+username);
   }else{
-    // Queue for another user (stored in localStorage for demo)
-    var pending=[];try{pending=JSON.parse(localStorage.getItem('growify_pending_seeds')||'[]');}catch(e){}
-    pending.push({to:username,amount:amount,date:new Date().toLocaleString()});
-    try{localStorage.setItem('growify_pending_seeds',JSON.stringify(pending));}catch(e){}
-    var logEntry={to:username,amount:amount,date:new Date().toLocaleString(),status:'Pending (will deliver on login)'};
+    // Give via registry — instant
+    var reg=getUserRegistry();
+    var key=username.toLowerCase();
+    if(!reg[key]){
+      // Create a placeholder entry if user hasn't logged in yet
+      reg[key]={username:username,robloxName:username,userId:null,avatarUrl:'',seeds:amount,lastSeen:0};
+    }else{
+      reg[key].seeds=(reg[key].seeds||0)+amount;
+    }
+    saveUserRegistry(reg);
+    var logEntry={to:username,amount:amount,date:new Date().toLocaleString(),status:'✓ Delivered'};
     if(!S.seedLog)S.seedLog=[];S.seedLog.unshift(logEntry);save();
-    renderSeedLog();
-    showToast(amount+' Seeds queued for '+username+' — will deliver when they log in');
+    renderSeedLog();renderAdminUsers();
+    showToast('Gave '+amount+' Seeds to '+username+' — delivered!');
   }
   document.getElementById('ap-seed-user').value='';document.getElementById('ap-seed-amount').value='';
 }
