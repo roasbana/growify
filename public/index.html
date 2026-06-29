@@ -151,6 +151,12 @@ input{font-family:inherit}
 /* STOCK ITEMS */
 .stock-items{display:flex;flex-wrap:wrap;gap:8px}
 .stock-item{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--surface-2);border:1.5px solid var(--surface-line);border-radius:var(--radius-m);min-width:0;transition:border-color .15s}
+.stock-item--live{border-color:var(--green);background:#f0fae8}
+.stock-item__info{flex:1;min-width:0}
+.stock-item__name{font-size:.82rem;font-weight:900;color:var(--text-0);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stock-item__rar{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.3px}
+.stock-item__status{font-size:.72rem;font-weight:800;color:var(--text-2);white-space:nowrap}
+.stock-item__status--live{color:#fff;background:var(--green);padding:2px 8px;border-radius:6px;font-size:.68rem}
 .stock-item:hover{border-color:rgba(103,194,63,.4)}
 .stock-item__img{width:32px;height:32px;object-fit:contain;flex-shrink:0;background:transparent}
 .stock-item__info{min-width:0}
@@ -1026,13 +1032,43 @@ var _stockWs=null;
 function renderStockData(json){
   var data=json.data;
   var updated=json.updated_at?'Updated: '+new Date(json.updated_at).toLocaleTimeString():'';
+  // Render seeds - show in-stock items, or all with last-seen if none in stock
   var seeds=(data.seed&&data.seed.items)||[];
-  document.getElementById('seed-stock').innerHTML=seeds.length?seeds.map(stockItemHtml).join(''):'<div class="stock-empty">No data yet — check back after next restock.</div>';
+  var allSeeds=(data.seed&&data.seed.all)||seeds;
+  var seedHtml='';
+  if(seeds.length>0){
+    seedHtml=seeds.map(function(s){return stockItemHtml2(s,true);}).join('');
+  }else if(allSeeds.length>0){
+    // Show all seeds with "last seen" info
+    seedHtml=allSeeds.slice(0,12).map(function(s){return stockItemHtml2(s,false);}).join('');
+  }else{
+    seedHtml='<div class="stock-empty">Waiting for next restock — refreshes every 5 min.</div>';
+  }
+  document.getElementById('seed-stock').innerHTML=seedHtml;
   document.getElementById('seed-updated').textContent=updated;
   var gear=(data.gear&&data.gear.items)||[];
-  document.getElementById('gear-stock').innerHTML=gear.length?gear.map(stockItemHtml).join(''):'<div class="stock-empty">No data yet.</div>';
+  document.getElementById('gear-stock').innerHTML=gear.length?gear.map(stockItemHtml).join(''):'<div class="stock-empty">Gear data coming soon.</div>';
   document.getElementById('gear-updated').textContent=updated;
-  document.getElementById('tracker-updated').textContent=updated?'Updated '+new Date(json.updated_at).toLocaleTimeString():'Live';
+  document.getElementById('tracker-updated').textContent=json.source==='gag.gg'?'Live · gag.gg':(updated||'Live');
+}
+function stockItemHtml2(item,inStock){
+  var rar=(item.rarity||'Common').toLowerCase();
+  var rarClass=RARITY_MAP[rar]||'rarity-common';
+  var RARITY_COLORS={'common':'#a8b5a0','uncommon':'#5ad15a','rare':'#2f95ff','epic':'#9a55f0','legendary':'#f0a81e','mythic':'#ff5c8a','super':'#27e0c8'};
+  var dotColor=RARITY_COLORS[rar]||'#a8b5a0';
+  var capRar=item.rarity||'Common';
+  var badge='badge-'+(rar==='uncommon'?'uncommon':rar);
+  var statusHtml='';
+  if(inStock){
+    statusHtml='<span class="stock-item__status stock-item__status--live">In stock'+(item.quantity?' ×'+item.quantity:'')+'</span>';
+  }else if(item.lastSeen){
+    var ago=Math.floor((Date.now()/1000)-item.lastSeen);
+    var agoText=ago<60?ago+'s ago':ago<3600?Math.floor(ago/60)+'m ago':ago<86400?Math.floor(ago/3600)+'h ago':Math.floor(ago/86400)+'d ago';
+    statusHtml='<span class="stock-item__status">'+agoText+'</span>';
+  }else{
+    statusHtml='<span class="stock-item__status">Not seen recently</span>';
+  }
+  return'<div class="stock-item'+(inStock?' stock-item--live':'')+'"><div class="stock-rarity-dot" style="background:'+dotColor+'"></div><div class="stock-item__info"><div class="stock-item__name">'+esc(item.name)+'</div><div class="stock-item__rar" style="color:'+dotColor+'">'+capRar+'</div></div>'+statusHtml+'</div>';
 }
 
 async function fetchStockFromServer(){

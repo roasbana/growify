@@ -11,88 +11,130 @@
 :root{--green:#67c23f;--green-deep:#4a9a2b;--gold:#f6c518;--gold-deep:#c9a00e;--red:#e05252;--ink:#243018;--bg:#e8f4da;--surface:#fff;--surface-2:#f5faf0;--surface-line:#e0edcf;--text-0:#1a2b10;--text-1:#3d5a28;--text-2:#6b8f52;--radius-s:10px;--radius-m:14px}
 body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text-0);min-height:100vh}
 a{text-decoration:none;color:inherit}
-.topbar{position:sticky;top:0;z-index:100;background:var(--green);padding:0 16px;display:flex;align-items:center;height:52px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
-.topbar__logo{font-weight:900;font-size:1.1rem;color:#fff;letter-spacing:-.3px;display:flex;align-items:center;gap:6px}
+
+/* ── SKY (same as main page) ── */
+.sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:linear-gradient(180deg,#87ceeb,#c5e8b7 60%,#e8f4da)}
+.cloud{position:absolute;width:70px;height:26px;background:#fff;border-radius:50px;opacity:.85;box-shadow:28px 6px 0 -4px #fff,-26px 8px 0 -6px #fff,12px -12px 0 -4px #fff}
+.cloud--a{top:12%;left:-10%;animation:drift 80s linear infinite;transform:scale(1.1)}
+.cloud--b{top:24%;left:-10%;animation:drift 120s linear infinite;animation-delay:-40s;transform:scale(.8)}
+.cloud--c{top:7%;left:-10%;animation:drift 100s linear infinite;animation-delay:-70s;transform:scale(.65)}
+@keyframes drift{0%{transform:translateX(0) scale(var(--s,1))}to{transform:translateX(130vw) scale(var(--s,1))}}
+
+/* ── TOPBAR (same as main page) ── */
+.topbar{position:sticky;top:0;z-index:100;background:var(--green);padding:0 12px;display:flex;align-items:center;height:56px;box-shadow:0 4px 18px rgba(30,70,15,.28)}
+.topbar__logo{font-weight:900;font-size:1.15rem;color:#fff;letter-spacing:-.3px;display:flex;align-items:center;gap:6px}
 .topbar__logo svg{flex-shrink:0}
-.topbar__back{font-size:.82rem;font-weight:800;color:rgba(255,255,255,.8);padding:6px 12px;border-radius:8px;margin-left:16px;transition:background .15s}
-.topbar__back:hover{background:rgba(255,255,255,.12);color:#fff}
-.topbar__seeds{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:.82rem;font-weight:900;color:#fff;background:rgba(255,255,255,.15);padding:5px 12px;border-radius:20px}
+.topbar__back{font-size:.82rem;font-weight:800;color:rgba(255,255,255,.8);padding:6px 12px;border-radius:8px;margin-left:12px;transition:background .15s,color .15s}
+.topbar__back:hover{background:rgba(255,255,255,.15);color:#fff}
+.topbar__seeds{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:.84rem;font-weight:900;color:#fff;background:rgba(255,255,255,.18);padding:5px 14px;border-radius:20px;border:1px solid rgba(255,255,255,.2)}
 .topbar__seeds svg{fill:var(--gold);width:14px;height:14px}
-.page{max-width:700px;margin:0 auto;padding:20px 16px 60px}
-.page-title{font-size:1.4rem;font-weight:900;color:var(--ink);margin-bottom:4px}
+
+/* ── PAGE ── */
+.page{position:relative;z-index:1;max-width:700px;margin:0 auto;padding:20px 16px 60px}
+.page-title{font-size:1.3rem;font-weight:900;color:var(--ink);margin-bottom:4px}
 .page-desc{font-size:.84rem;font-weight:700;color:var(--text-1);margin-bottom:20px;line-height:1.55}
+
+/* ── REDEEM GRID ── */
 .redeem-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 @media(max-width:500px){.redeem-grid{grid-template-columns:1fr}}
-.redeem-item{background:var(--surface);border:2px solid var(--surface-line);border-radius:var(--radius-s);padding:14px;display:flex;flex-direction:column;gap:8px}
+.redeem-item{background:var(--surface);border:2px solid var(--surface-line);border-radius:var(--radius-m);padding:14px;display:flex;flex-direction:column;gap:8px;transition:border-color .15s,box-shadow .15s}
+.redeem-item:hover{border-color:var(--green);box-shadow:0 4px 12px rgba(100,180,60,.12)}
 .redeem-item__header{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .redeem-item__dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
 .redeem-item__name{font-size:.84rem;font-weight:900;color:var(--text-0);flex:1}
 .redeem-item__badge{font-size:.62rem;font-weight:900;text-transform:uppercase;letter-spacing:.5px;padding:2px 7px;border-radius:6px;color:#fff}
 .redeem-item__cost{font-size:.78rem;font-weight:800;color:var(--text-1);display:flex;align-items:center;gap:4px}
 .redeem-item__cost svg{width:14px;height:14px;fill:var(--green)}
-.redeem-item__btn{font-family:inherit;font-size:.78rem;font-weight:900;border:none;border-radius:8px;padding:8px 0;cursor:pointer;background:var(--green);color:#fff;transition:opacity .15s}
-.redeem-item__btn:hover:not(:disabled){opacity:.85}
-.redeem-item__btn:disabled{background:var(--surface-line);color:var(--text-2);cursor:not-allowed}
-.rarity-common{background:#a8b5a0}.rarity-uncommon{background:#67c23f}.rarity-rare{background:#3f9fe0}
-.rarity-epic{background:#a855f7}.rarity-legendary{background:#f6c518}
+.redeem-item__btn{font-family:inherit;font-size:.78rem;font-weight:900;border:none;border-radius:8px;padding:9px 0;cursor:pointer;background:var(--green);color:#fff;transition:opacity .15s,transform .08s;box-shadow:0 3px 0 var(--green-deep)}
+.redeem-item__btn:hover:not(:disabled){opacity:.9;transform:translateY(-1px)}
+.redeem-item__btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--green-deep)}
+.redeem-item__btn:disabled{background:var(--surface-line);color:var(--text-2);cursor:not-allowed;box-shadow:none}
+
+/* Rarity */
+.rarity-common{background:#a8b5a0}.rarity-uncommon{background:#67c23f}.rarity-rare{background:#2f95ff}
+.rarity-epic{background:#9a55f0}.rarity-legendary{background:#f0a81e}
 .rarity-mythic{background:#ff5c8a}
-.rarity-super{background:linear-gradient(135deg,#ff5c8a,#f6c518,#67c23f,#3f9fe0,#a855f7);background-size:200% 200%;animation:superShift 3s ease infinite}
+.rarity-super{background:linear-gradient(135deg,#ff5c8a,#f6c518,#67c23f,#2f95ff,#9a55f0);background-size:200% 200%;animation:superShift 3s ease infinite}
 @keyframes superShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-.badge-common{background:#a8b5a0}.badge-uncommon{background:#67c23f}.badge-rare{background:#3f9fe0}
-.badge-epic{background:#a855f7}.badge-legendary{background:#f6c518;color:var(--ink)!important}
-.badge-mythic{background:#ff5c8a}.badge-super{background:linear-gradient(135deg,#ff5c8a,#f6c518,#3f9fe0);color:#fff}
-.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px}
-.modal{background:var(--surface);border-radius:var(--radius-m);max-width:420px;width:100%;padding:24px;position:relative}
+.badge-common{background:#a8b5a0}.badge-uncommon{background:#5ad15a}.badge-rare{background:#2f95ff}
+.badge-epic{background:#9a55f0}.badge-legendary{background:#f0a81e;color:var(--ink)!important}
+.badge-mythic{background:#ff5c8a}.badge-super{background:linear-gradient(135deg,#27e0c8,#f6c518,#ff5c8a);color:#fff}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-overlay.is-open{opacity:1;pointer-events:auto}
+.modal{background:var(--surface);border-radius:var(--radius-m);max-width:420px;width:100%;padding:24px;position:relative;transform:translateY(10px);transition:transform .2s}
+.modal-overlay.is-open .modal{transform:translateY(0)}
 .modal__title{font-size:1.05rem;font-weight:900;margin-bottom:10px}
 .modal__detail{font-size:.84rem;font-weight:700;color:var(--text-1);line-height:1.6;margin-bottom:16px}
-.modal__close{position:absolute;top:12px;right:12px;background:none;border:none;cursor:pointer;font-size:1.2rem;color:var(--text-2)}
-.brick-btn--gold{font-family:inherit;font-weight:900;font-size:.84rem;border:none;border-radius:var(--radius-s);padding:10px 20px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--gold);color:var(--ink);box-shadow:inset 0 1px rgba(255,255,255,.4),0 5px 0 var(--gold-deep)}
+.modal__close{position:absolute;top:12px;right:12px;background:none;border:none;cursor:pointer;font-size:1.2rem;color:var(--text-2);width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;transition:background .1s}
+.modal__close:hover{background:var(--surface-2)}
+.confirm-btn{font-family:inherit;font-weight:900;font-size:.88rem;border:none;border-radius:var(--radius-s);padding:12px 20px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-deep);transition:transform .08s}
+.confirm-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--green-deep)}
+
+/* Toast */
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;padding:10px 20px;border-radius:var(--radius-s);font-size:.82rem;font-weight:800;opacity:0;transition:transform .3s,opacity .3s;z-index:999;pointer-events:none;text-align:center;max-width:90vw}
 .toast.is-show{transform:translateX(-50%) translateY(0);opacity:1}
-.site-footer{text-align:center;padding:28px 16px 24px;border-top:2px solid var(--surface-line);margin-top:40px}
-.site-footer__fine{font-size:.72rem;font-weight:700;color:var(--text-2);margin-top:8px}
+
+.site-footer{position:relative;z-index:1;text-align:center;padding:28px 16px 24px;border-top:2px solid var(--surface-line);margin-top:40px}
+.site-footer__fine{font-size:.72rem;font-weight:700;color:var(--text-2)}
 </style>
 </head>
 <body>
+
+<!-- SKY BACKGROUND -->
+<div class="sky">
+  <div class="cloud cloud--a" style="--s:1.1"></div>
+  <div class="cloud cloud--b" style="--s:.8"></div>
+  <div class="cloud cloud--c" style="--s:.65"></div>
+</div>
+
+<!-- TOPBAR -->
 <div class="topbar">
   <a href="/" class="topbar__logo">
     <svg viewBox="0 0 24 24" fill="#fff" width="22" height="22"><path d="M12 21c0-5 0-8 0-8M12 13c-1.4-2.8-4.2-3.8-6.5-3.8C5.5 12.5 7.8 15 12 15zM12 11c1.1-2.8 3.7-4.2 6.5-4.2C18.5 10.3 16 13.2 12 13z"/></svg>
     Growify
   </a>
-  <a href="/" class="topbar__back">← Back to predictions</a>
+  <a href="/" class="topbar__back">← Back</a>
   <div class="topbar__seeds" id="seed-display" style="display:none">
     <svg viewBox="0 0 24 24"><path d="M12 21c0-5 0-8 0-8M12 13c-1.4-2.8-4.2-3.8-6.5-3.8C5.5 12.5 7.8 15 12 15zM12 11c1.1-2.8 3.7-4.2 6.5-4.2C18.5 10.3 16 13.2 12 13z"/></svg>
     <span id="seed-count">0</span> Seeds
   </div>
 </div>
+
 <main class="page">
   <h1 class="page-title">Redeem Items</h1>
   <p class="page-desc">Spend your Seeds on real GAG2 items — delivered to your in-game mailbox within 24 hours.</p>
   <div class="redeem-grid" id="redeem-grid"></div>
 </main>
-<div class="modal-bg" id="buy-modal" hidden onclick="if(event.target===this)closeModal()">
+
+<!-- BUY MODAL (starts closed) -->
+<div class="modal-overlay" id="buy-overlay" onclick="if(event.target===this)closeModal()">
   <div class="modal">
     <button class="modal__close" onclick="closeModal()">✕</button>
-    <div class="modal__title" id="buy-title">Redeem?</div>
+    <div class="modal__title" id="buy-title"></div>
     <div class="modal__detail" id="buy-detail"></div>
-    <button class="brick-btn--gold" style="width:100%" onclick="confirmBuy()">
+    <button class="confirm-btn" onclick="confirmBuy()">
       <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
       Confirm Redeem
     </button>
   </div>
 </div>
+
 <div class="toast" id="toast"></div>
+
 <footer class="site-footer">
   <p class="site-footer__fine">growify.gg — fan-made GAG2 prediction market. Not affiliated with Roblox Corporation.</p>
 </footer>
+
 <script>
 var S={loggedIn:false,username:'',seeds:0};
 try{var sv=JSON.parse(localStorage.getItem('growify_v3')||'null');if(sv)S=Object.assign(S,sv);}catch(e){}
 function save(){try{var sv=JSON.parse(localStorage.getItem('growify_v3')||'{}');sv.seeds=S.seeds;localStorage.setItem('growify_v3',JSON.stringify(sv));}catch(e){}}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 var _tt;function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('is-show');clearTimeout(_tt);_tt=setTimeout(function(){t.classList.remove('is-show');},2800);}
-function openModal(){document.getElementById('buy-modal').removeAttribute('hidden');}
-function closeModal(){document.getElementById('buy-modal').setAttribute('hidden','');}
+function openModal(){document.getElementById('buy-overlay').classList.add('is-open');}
+function closeModal(){document.getElementById('buy-overlay').classList.remove('is-open');}
 var SHOP=[
   {id:'strawberry',name:'Strawberry Seed',rarity:'common',cost:150,dot:'rarity-common',badge:'badge-common'},
   {id:'bamboo',name:'Bamboo Seed',rarity:'rare',cost:900,dot:'rarity-rare',badge:'badge-rare'},
@@ -107,8 +149,7 @@ var SHOP=[
 ];
 var _pendingBuy=null;
 function buildRedeemGrid(){
-  var el=document.getElementById('redeem-grid');
-  el.innerHTML=SHOP.map(function(item){
+  document.getElementById('redeem-grid').innerHTML=SHOP.map(function(item){
     var can=S.loggedIn&&S.seeds>=item.cost;
     var cap=item.rarity.charAt(0).toUpperCase()+item.rarity.slice(1);
     return'<div class="redeem-item"><div class="redeem-item__header"><div class="redeem-item__dot '+item.dot+'"></div><span class="redeem-item__name">'+esc(item.name)+'</span><span class="redeem-item__badge '+item.badge+'">'+cap+'</span></div><div class="redeem-item__cost"><svg viewBox="0 0 24 24"><path d="M12 21c0-5 0-8 0-8M12 13c-1.4-2.8-4.2-3.8-6.5-3.8C5.5 12.5 7.8 15 12 15zM12 11c1.1-2.8 3.7-4.2 6.5-4.2C18.5 10.3 16 13.2 12 13z"/></svg>'+item.cost.toLocaleString()+' Seeds</div><button class="redeem-item__btn"'+(can?'':' disabled')+' onclick="openBuy(\''+item.id+'\')">'+(S.loggedIn?(can?'Redeem':'Not enough Seeds'):'Sign in first')+'</button></div>';
@@ -119,21 +160,22 @@ function openBuy(id){
   var item=SHOP.find(function(i){return i.id===id;});if(!item)return;
   _pendingBuy=item;
   document.getElementById('buy-title').textContent='Redeem '+item.name+'?';
-  document.getElementById('buy-detail').innerHTML='<strong>Cost:</strong> '+item.cost.toLocaleString()+' Seeds<br><strong>Your balance:</strong> '+S.seeds.toLocaleString()+' Seeds<br><strong>After redeem:</strong> '+(S.seeds-item.cost).toLocaleString()+' Seeds<br><br>The item will be sent to your <strong>in-game mailbox</strong> within 24 hours.';
+  document.getElementById('buy-detail').innerHTML='<strong>Cost:</strong> '+item.cost.toLocaleString()+' Seeds<br><strong>Your balance:</strong> '+S.seeds.toLocaleString()+' Seeds<br><strong>After:</strong> '+(S.seeds-item.cost).toLocaleString()+' Seeds<br><br>Item delivered to your <strong>in-game mailbox</strong> within 24h.';
   openModal();
 }
 function confirmBuy(){
   if(!_pendingBuy)return;
   if(S.seeds<_pendingBuy.cost){showToast('Not enough Seeds');closeModal();return;}
-  S.seeds-=_pendingBuy.cost;save();updateSeeds();buildRedeemGrid();
-  closeModal();showToast(_pendingBuy.name+' redeemed! Check your in-game mailbox.');
+  S.seeds-=_pendingBuy.cost;save();
+  document.getElementById('seed-count').textContent=S.seeds.toLocaleString();
+  buildRedeemGrid();closeModal();
+  showToast(_pendingBuy.name+' redeemed! Check your in-game mailbox.');
   _pendingBuy=null;
 }
-function updateSeeds(){document.getElementById('seed-count').textContent=S.seeds.toLocaleString();}
-if(S.loggedIn){document.getElementById('seed-display').style.display='flex';updateSeeds();}
+if(S.loggedIn){document.getElementById('seed-display').style.display='flex';document.getElementById('seed-count').textContent=S.seeds.toLocaleString();}
 buildRedeemGrid();
 window.addEventListener('storage',function(e){
-  if(e.key==='growify_v3'){try{var sv=JSON.parse(e.newValue||'{}');S.seeds=sv.seeds||0;S.loggedIn=sv.loggedIn||false;updateSeeds();buildRedeemGrid();}catch(e){}}
+  if(e.key==='growify_v3'){try{var sv=JSON.parse(e.newValue||'{}');S.seeds=sv.seeds||0;S.loggedIn=sv.loggedIn||false;document.getElementById('seed-count').textContent=S.seeds.toLocaleString();if(S.loggedIn)document.getElementById('seed-display').style.display='flex';buildRedeemGrid();}catch(e){}}
 });
 </script>
 </body>
