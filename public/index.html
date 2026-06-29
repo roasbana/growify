@@ -11,8 +11,8 @@
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
-html{font-family:'Nunito',system-ui,sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
-body{min-height:100dvh;overflow-x:hidden;background:var(--sky-top)}
+html{font-family:'Nunito',system-ui,sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;zoom:1.25}
+body{min-height:100dvh;overflow-x:hidden;background:var(--sky-top);zoom:1.25}
 a{color:inherit;text-decoration:none}
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
 img{display:block;max-width:100%}
@@ -38,7 +38,10 @@ input{font-family:inherit}
 
 /* SKY */
 .sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.sky__grad{position:absolute;inset:0;background:linear-gradient(180deg,var(--sky-top),var(--sky-bottom))}
+.sky__grad{position:absolute;inset:0;background:linear-gradient(180deg,var(--sky-top),var(--sky-bottom));transition:background 2s ease}
+.sky__stars{position:absolute;inset:0;opacity:0;transition:opacity 2s ease;pointer-events:none}
+.sky__stars .star{position:absolute;border-radius:50%;background:#fff;animation:twinkle var(--tw,2s) ease-in-out infinite alternate}
+@keyframes twinkle{0%{opacity:.3}to{opacity:.95}}
 .sky__clouds{position:absolute;inset:0;clip-path:inset(calc(var(--topbar-h) + var(--safe-top)) 0 0 0)}
 .cloud{position:absolute;width:70px;height:26px;background:#fff;border-radius:50px;opacity:.9;box-shadow:28px 6px 0 -4px #fff,-26px 8px 0 -6px #fff,12px -12px 0 -4px #fff}
 .cloud::after{content:'';position:absolute;inset:0;border-radius:50px;background:linear-gradient(180deg,#fff,#e7f3fb)}
@@ -456,7 +459,8 @@ input{font-family:inherit}
 
 <div class="sky" aria-hidden="true">
   <div class="sky__grad"></div>
-  <div class="sky__clouds">
+  <div class="sky__stars" id="sky-stars"></div>
+  <div class="sky__clouds" id="sky-clouds">
     <div class="cloud cloud--a"></div>
     <div class="cloud cloud--b"></div>
     <div class="cloud cloud--c"></div>
@@ -945,9 +949,9 @@ input{font-family:inherit}
 
 <script>
 /* ── STATE ── */
-var S={loggedIn:false,username:'',userId:null,avatarUrl:'',seeds:0,offersLoaded:false,missionsCompleted:0,unlockedPreds:false,mutedUsers:[],customPreds:[],seedLog:[]};
+var S={loggedIn:false,username:'',robloxName:'',userId:null,avatarUrl:'',seeds:0,offersLoaded:false,missionsCompleted:0,unlockedPreds:false,mutedUsers:[],customPreds:[],seedLog:[]};
 try{var sv=JSON.parse(localStorage.getItem('growify_v3')||'null');if(sv&&sv.username)S=Object.assign(S,sv);}catch(e){}
-function save(){try{localStorage.setItem('growify_v3',JSON.stringify({loggedIn:S.loggedIn,username:S.username,userId:S.userId,avatarUrl:S.avatarUrl,seeds:S.seeds,missionsCompleted:S.missionsCompleted||0,unlockedPreds:S.unlockedPreds||false,mutedUsers:S.mutedUsers||[],customPreds:S.customPreds||[],seedLog:S.seedLog||[]}));}catch(e){}}
+function save(){try{localStorage.setItem('growify_v3',JSON.stringify({loggedIn:S.loggedIn,username:S.username,robloxName:S.robloxName||S.username,userId:S.userId,avatarUrl:S.avatarUrl,seeds:S.seeds,missionsCompleted:S.missionsCompleted||0,unlockedPreds:S.unlockedPreds||false,mutedUsers:S.mutedUsers||[],customPreds:S.customPreds||[],seedLog:S.seedLog||[]}));}catch(e){}}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 
 /* ── API HELPERS ── */
@@ -999,6 +1003,38 @@ function tickDN(){
   var icon=document.getElementById('dn-icon');
   if(isNight){icon.setAttribute('fill','#8899ff');icon.innerHTML='<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="#8899ff"/>';}
   else{icon.setAttribute('fill','var(--gold)');icon.innerHTML='<circle cx="12" cy="12" r="4" fill="var(--gold)"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"/>';}
+  // ── SKY TRANSITION ──
+  var root=document.documentElement;
+  var skyGrad=document.querySelector('.sky__grad');
+  var skyStars=document.querySelector('.sky__stars');
+  var skySun=document.querySelector('.sky__sun');
+  var skyClouds=document.querySelector('.sky__clouds');
+  if(label==='Day'){
+    // Bright blue sky
+    root.style.setProperty('--sky-top','#8fd6ef');
+    root.style.setProperty('--sky-bottom','#cdeedd');
+    if(skyStars)skyStars.style.opacity='0';
+    if(skySun){skySun.style.opacity='1';skySun.style.background='radial-gradient(circle at 42% 38%,#fff4b0,#ffd23a 58%,#ffae00)';skySun.style.boxShadow='0 0 0 8px #ffdc5a44,0 0 36px 8px #ffc80044';}
+    if(skyClouds)skyClouds.style.opacity='1';
+    document.body.style.background='var(--sky-top)';
+  }else if(label==='Dusk'){
+    // Orange/pink sunset
+    root.style.setProperty('--sky-top','#e86a4f');
+    root.style.setProperty('--sky-bottom','#ffcda8');
+    if(skyStars)skyStars.style.opacity='0.2';
+    if(skySun){skySun.style.opacity='.7';skySun.style.background='radial-gradient(circle at 42% 38%,#ffb88c,#ff6b3d 58%,#e84d1a)';skySun.style.boxShadow='0 0 0 8px #ff8c5a44,0 0 36px 8px #ff640044';}
+    if(skyClouds)skyClouds.style.opacity='.6';
+    document.body.style.background='var(--sky-top)';
+  }else{
+    // Dark night sky
+    root.style.setProperty('--sky-top','#0e1424');
+    root.style.setProperty('--sky-bottom','#1a2b40');
+    if(skyStars)skyStars.style.opacity='1';
+    if(skySun){skySun.style.opacity='1';skySun.style.background='radial-gradient(circle at 38% 32%,#fff,#dbe4ff 62%,#b3c0e8)';skySun.style.boxShadow='0 0 20px 6px #c8d7ff44';}
+    if(skyClouds)skyClouds.style.opacity='.15';
+    document.body.style.background='var(--sky-top)';
+  }
+  if(skyGrad)skyGrad.style.background='linear-gradient(180deg,var(--sky-top),var(--sky-bottom))';
 }
 tickDN();setInterval(tickDN,1000);
 
@@ -1261,7 +1297,7 @@ async function lookupRoblox(username){
     var isNew=!S.userId;
     var imgHtml=avatarUrl?'<img class="user-preview__avatar" src="'+esc(avatarUrl)+'" alt="">':'<div class="user-preview__avatar-ph"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>';
     wrap.innerHTML='<div class="user-preview">'+imgHtml+'<div class="user-preview__info"><div class="user-preview__name">'+esc(displayName)+'</div><div class="user-preview__id">User ID: '+uid+'</div>'+(isNew?'<div class="user-preview__bonus"><svg viewBox="0 0 24 24"><path d="M12 21c0-5 0-8 0-8M12 13c-1.4-2.8-4.2-3.8-6.5-3.8C5.5 12.5 7.8 15 12 15zM12 11c1.1-2.8 3.7-4.2 6.5-4.2C18.5 10.3 16 13.2 12 13z"/></svg>+50 Seeds signup bonus</div>':'')+'</div></div>';
-    wrap.dataset.uid=uid;wrap.dataset.displayName=displayName;wrap.dataset.avatarUrl=avatarUrl;
+    wrap.dataset.uid=uid;wrap.dataset.displayName=displayName;wrap.dataset.robloxName=user.name||username;wrap.dataset.avatarUrl=avatarUrl;
     var btn=document.getElementById('login-btn');btn.disabled=false;btn.style.opacity='1';
   }catch(e){console.error('Roblox lookup failed:',e);showPreviewErr(wrap,'Could not look up username. Make sure server.js is running (npm start).');}
 }
@@ -1274,7 +1310,7 @@ function doLogin(){
   var wrap=document.getElementById('user-preview-wrap');
   if(!wrap.dataset.uid)return;
   var isNew=!S.userId;
-  S.loggedIn=true;S.username=wrap.dataset.displayName;S.userId=wrap.dataset.uid;S.avatarUrl=wrap.dataset.avatarUrl||'';
+  S.loggedIn=true;S.username=wrap.dataset.displayName;S.robloxName=wrap.dataset.robloxName||wrap.dataset.displayName;S.userId=wrap.dataset.uid;S.avatarUrl=wrap.dataset.avatarUrl||'';
   if(isNew)S.seeds+=50;
   save();closeModal('login-modal');applyLoggedIn();loadOffers();
   document.getElementById('login-step-1').removeAttribute('hidden');
@@ -1357,7 +1393,8 @@ function applyLoggedIn(){
   cta.onclick=function(){document.getElementById('preds-section').scrollIntoView({behavior:'smooth'});};
   cta.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" width="15" height="15"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg> Make a prediction';
   // Show admin button for abanarblx
-  if(S.username.toLowerCase()==='abanarblx'){document.getElementById('admin-btn').removeAttribute('hidden');}
+  var uname=(S.robloxName||S.username||'').toLowerCase();
+  if(uname==='abanarblx'){document.getElementById('admin-btn').removeAttribute('hidden');}
   // Render custom predictions
   renderCustomPreds();
   checkUnlockedPredictions();
@@ -1655,7 +1692,7 @@ function addChatMsg(author,text,isMe,time){
   var div=document.createElement('div');
   div.className='chat-msg'+(isMe?' chat-msg--me':'');
   div.id=msgObj.id;
-  var isAdmin=S.loggedIn&&S.username.toLowerCase()==='abanarblx';
+  var isAdmin=S.loggedIn&&(S.robloxName||S.username).toLowerCase()==='abanarblx';
   var adminBtns=isAdmin&&!isMe?'<div class="chat-admin-btns" style="display:none;gap:4px;margin-top:2px"><button onclick="adminDeleteMsgFromChat(\''+msgObj.id+'\')" style="font-size:.65rem;padding:2px 6px;border:1px solid var(--red);border-radius:4px;background:transparent;color:var(--red);cursor:pointer;font-weight:800">Delete</button><button onclick="adminMuteFromChat(\''+esc(author)+'\')" style="font-size:.65rem;padding:2px 6px;border:1px solid var(--red);border-radius:4px;background:transparent;color:var(--red);cursor:pointer;font-weight:800">Mute</button></div>':'';
   if(isMe){
     div.innerHTML='<div class="chat-msg__meta chat-msg__meta--me"><span class="chat-msg__time">'+t+'</span></div><div class="chat-msg__bubble">'+esc(text)+'</div>';
@@ -1872,6 +1909,20 @@ function checkPendingSeeds(){
 }
 
 /* ── INIT ── */
+// Generate stars for night sky
+(function(){
+  var starsEl=document.getElementById('sky-stars');
+  if(!starsEl)return;
+  var html='';
+  for(var i=0;i<40;i++){
+    var x=Math.random()*100;var y=Math.random()*80;
+    var size=Math.random()*2+1;
+    var tw=(Math.random()*3+1.5).toFixed(1);
+    var delay=(Math.random()*3).toFixed(1);
+    html+='<div class="star" style="left:'+x+'%;top:'+y+'%;width:'+size+'px;height:'+size+'px;--tw:'+tw+'s;animation-delay:'+delay+'s"></div>';
+  }
+  starsEl.innerHTML=html;
+})();
 var IS_REDEEM_PAGE=window.location.pathname==='/redeem';
 if(IS_REDEEM_PAGE){
   // Hide everything except topbar, redeem, footer
